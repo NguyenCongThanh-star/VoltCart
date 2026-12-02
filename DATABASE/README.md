@@ -2,7 +2,7 @@
 
 | File | Content |
 |---|---|
-| [`ERD.md`](ERD.md) | Database design: tables, relationships, constraints and design decisions |
+| [`ERD.md`](ERD.md) | Database design: 11 tables, relationships, constraints, BCNF keys and dependencies |
 | [`schema.sql`](schema.sql) | MySQL schema exported from the Laravel migrations |
 | `sample-database-data.sql` | Sample data for testing and the demo (to be added) |
 

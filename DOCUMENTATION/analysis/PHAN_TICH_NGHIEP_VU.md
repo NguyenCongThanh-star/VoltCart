@@ -184,7 +184,11 @@ Tính năng chat (M-13): giảng viên đã chấp thuận ở buổi 04.
 
 ## 6. Chuẩn hóa BCNF
 
-Mỗi bảng chỉ có các phụ thuộc hàm mà vế trái là khóa ứng viên của bảng đó.
+Mỗi bảng chỉ có các phụ thuộc hàm mà vế trái là khóa ứng viên của bảng đó. Bảng đầy đủ khóa ứng viên và phụ thuộc hàm của cả 11 bảng nằm trong `DATABASE/ERD.md`, mục 5.
+
+**Mỗi ô một giá trị (1NF).** Thông số kỹ thuật của sản phẩm lưu ở bảng `product_specifications`, mỗi thông số một dòng (`label`, `value`). Trước đây là một cột văn bản chứa nhiều dòng "Nhãn: giá trị". RAM, bộ nhớ và kích thước màn hình vẫn là cột của `products` vì bộ lọc cần so sánh chúng như số.
+
+**Hãng sản xuất là một bảng riêng.** `brands` lưu mỗi hãng đúng một lần; `products.brand_id` trỏ tới nó. Như vậy không còn chuyện cùng một hãng gõ thành `Apple` và `apple` rồi hiện hai lần trong bộ lọc.
 
 **Không lưu cột tính ra được.** Các giá trị sau được tính trong Model, không có cột trong database:
 
@@ -200,6 +204,8 @@ Mỗi bảng chỉ có các phụ thuộc hàm mà vế trái là khóa ứng vi
 
 | Bảng | Khóa ứng viên |
 |---|---|
+| `brands` | `id`, `name`, `slug` |
+| `product_specifications` | `id`, (`product_id`, `label`) |
 | `coupons` | `id`, `code` |
 | `orders` | `id`, `code` |
 | `order_items` | `id`, (`order_id`, `product_id`) |

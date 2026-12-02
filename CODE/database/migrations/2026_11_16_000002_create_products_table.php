@@ -14,7 +14,8 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained()->restrictOnDelete();
             $table->string('name');
             $table->string('slug')->unique();
-            $table->string('brand', 60)->index();
+            // A brand that still has products cannot be deleted.
+            $table->foreignId('brand_id')->constrained()->restrictOnDelete();
 
             // Key specifications used by the filters. Nullable because accessories have none.
             $table->unsignedSmallInteger('ram_gb')->nullable()->index();
@@ -27,7 +28,7 @@ return new class extends Migration
 
             $table->unsignedInteger('stock')->default(0);
             $table->text('description')->nullable();
-            $table->text('specifications')->nullable(); // "Label: value" lines shown as a table
+            // Other specifications (chip, battery, ...) are rows of product_specifications.
             $table->boolean('is_featured')->default(false);
             $table->string('status', 20)->default('active')->index(); // active | hidden
             $table->timestamps();

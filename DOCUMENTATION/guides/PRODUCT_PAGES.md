@@ -23,7 +23,7 @@ Tên tham số giữ đúng như form `shop/partials/filters.blade.php` đang d�
 |---|---|---|
 | `q` | `?q=iphone` | Tìm theo tên sản phẩm hoặc tên hãng |
 | `category` | `?category=laptops` hoặc `?category[]=laptops&category[]=accessories` | Slug danh mục; truyền một giá trị (từ menu) hay mảng (từ form lọc) đều được |
-| `brand[]` | `?brand[]=Apple` | **Tên hãng đúng như trong database** (`Apple`, `Samsung`), không phải `brand-a` |
+| `brand[]` | `?brand[]=apple&brand[]=samsung` | **Slug của hãng** trong bảng `brands`, không phải `brand-a` |
 | `ram[]` | `?ram[]=8&ram[]=16` | Số GB |
 | `min_price`, `max_price` | `?min_price=5000000` | Lọc theo **giá mà người xem phải trả**: giá khách hoặc giá thành viên |
 | `sort` | `newest` (mặc định), `price-asc`, `price-desc` | Sắp xếp theo giá cũng dùng giá mà người xem phải trả |
@@ -49,7 +49,7 @@ Câu báo lỗi nằm trong `$errors`, ví dụ `@error('min_price') ... @enderr
 | `$products` | Paginator of `Product` | Kết quả của trang hiện tại. Có `$products->total()` (số kết quả) và `$products->links()` (nút phân trang) |
 | `$filters` | array | Các bộ lọc **đang áp dụng** sau khi đã kiểm tra, ví dụ `$filters['brand'] ?? []`; luôn có `sort` |
 | `$categories` | Collection of `Category` | Dùng để vẽ ô chọn danh mục (`value="{{ $c->slug }}"`) |
-| `$brands` | Collection of string | Các hãng đang có hàng hiển thị, theo thứ tự chữ cái. Dùng làm checkbox hãng |
+| `$brands` | Collection of `Brand` | Các hãng đang có sản phẩm hiển thị, theo thứ tự chữ cái. Checkbox: `value="{{ $b->slug }}"`, chữ hiện ra là `{{ $b->name }}` |
 | `$ramOptions` | Collection of int | Các mức RAM đang có, ví dụ `[6, 8, 16]` |
 | `$sorts` | array | `['newest' => 'Newest', 'price-asc' => ..., 'price-desc' => ...]` để vẽ `<select>` |
 | `$priceType` | `"guest"` hoặc `"member"` | |
@@ -60,18 +60,20 @@ Khi không có kết quả (`$products->isEmpty()`), hiện câu "Không tìm th
 
 | Biến | Nội dung |
 |---|---|
-| `$product` | Sản phẩm, đã nạp sẵn `category` và `images` |
+| `$product` | Sản phẩm, đã nạp sẵn `category`, `brand`, `images` và `specifications` |
 | `$priceType` | `"guest"` hoặc `"member"` |
 
 ## 4. Mỗi `$product` có sẵn
 
 | Thuộc tính | Ghi chú |
 |---|---|
-| `name`, `slug`, `brand`, `ram_gb`, `storage_gb`, `screen_size` | `ram_gb`, `storage_gb` và `screen_size` có thể là `null` (ví dụ phụ kiện) |
+| `name`, `slug`, `ram_gb`, `storage_gb`, `screen_size` | `ram_gb`, `storage_gb` và `screen_size` có thể là `null` (ví dụ phụ kiện) |
+| `brand->name`, `brand->slug` | Hãng sản xuất (bảng `brands`) |
 | `guest_price`, `member_price` | Số nguyên VND. Trang danh sách và trang chi tiết hiện cả hai giá (C-05) |
 | `price` | **Giá người xem phải trả** (R-02). Đây là giá nên làm nổi bật |
 | `stock` | `0` nghĩa là hết hàng: hiện "Hết hàng" và khóa nút "Thêm vào giỏ" |
-| `description`, `specifications` | Văn bản thường, in ra bằng `{{ }}` (không dùng `{!! !!}`) |
+| `description` | Văn bản thường, in ra bằng `{{ }}` (không dùng `{!! !!}`) |
+| `specifications` | Chỉ có ở trang chi tiết. Mỗi dòng có `label` và `value`, đã xếp theo thứ tự hiển thị. Vẽ thành bảng: `@foreach ($product->specifications as $spec) <tr><th>{{ $spec->label }}</th><td>{{ $spec->value }}</td></tr> @endforeach` |
 | `is_featured` | Hiện nhãn "Nổi bật" |
 | `image_url` | Ảnh chính, nếu không có thì ảnh đầu tiên; `null` khi sản phẩm chưa có ảnh, lúc đó dùng ảnh placeholder |
 | `images` | Mọi ảnh, theo `sort_order`; mỗi ảnh có `path` và `alt_text`. URL ảnh: `asset('storage/'.$image->path)` |

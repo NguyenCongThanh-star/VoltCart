@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Shop;
 
 use App\Http\Controllers\Controller;
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\PricingService;
@@ -38,7 +39,7 @@ class ProductController extends Controller
     {
     }
 
-    /** GET /products?q=&category[]=&brand[]=&ram[]=&min_price=&max_price=&sort=&page= */
+    /** GET /products?q=&category[]=&brand[]=&ram[]=&min_price=&max_price=&sort=&page= (category and brand are slugs) */
     public function index(Request $request): View
     {
         $validator = Validator::make($request->query(), [
@@ -46,7 +47,7 @@ class ProductController extends Controller
             'category' => ['nullable'],
             'category.*' => ['string', 'max:120'],
             'brand' => ['nullable', 'array'],
-            'brand.*' => ['string', 'max:60'],
+            'brand.*' => ['string', 'max:80'],
             'ram' => ['nullable', 'array'],
             'ram.*' => ['integer', 'min:1', 'max:1024'],
             'min_price' => ['nullable', 'integer', 'min:0'],
@@ -79,7 +80,7 @@ class ProductController extends Controller
         $priceColumn = $user ? 'member_price' : 'guest_price';
 
         $products = $this->search($filters, $priceColumn)
-            ->with(['category', 'images'])
+            ->with(['category', 'brand', 'images'])
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
@@ -89,7 +90,11 @@ class ProductController extends Controller
             'products' => $products,
             'filters' => $filters + ['sort' => 'newest'],
             'categories' => $this->activeCategories(),
-            'brands' => $this->visibleProducts()->distinct()->orderBy('brand')->pluck('brand'),
+            // Only brands that have products on show, so no filter option gives an empty list.
+            'brands' => Brand::whereHas('products', fn ($q) => $q->visible()
+                ->whereHas('category', fn ($c) => $c->where('is_active', true)))
+                ->orderBy('name')
+                ->get(),
             'ramOptions' => $this->visibleProducts()->whereNotNull('ram_gb')->distinct()->orderBy('ram_gb')->pluck('ram_gb'),
             'sorts' => self::SORTS,
             'priceType' => $user ? 'member' : 'guest',
@@ -101,7 +106,7 @@ class ProductController extends Controller
     {
         $product = $this->visibleProducts()
             ->where('slug', $slug)
-            ->with(['category', 'images'])
+            ->with(['category', 'brand', 'images', 'specifications'])
             ->firstOrFail(); // hidden or unknown product: 404 page
 
         $this->addPrice($product, $request->user());
@@ -141,7 +146,8 @@ class ProductController extends Controller
         // C-03: search the product name and the brand.
         if (isset($filters['q'])) {
             $like = '%'.addcslashes($filters['q'], '%_\\').'%';
-            $query->where(fn ($q) => $q->where('name', 'like', $like)->orWhere('brand', 'like', $like));
+            $query->where(fn ($q) => $q->where('name', 'like', $like)
+                ->orWhereHas('brand', fn ($b) => $b->where('name', 'like', $like)));
         }
 
         if (isset($filters['category'])) {
@@ -149,7 +155,7 @@ class ProductController extends Controller
         }
 
         if (isset($filters['brand'])) {
-            $query->whereIn('brand', $filters['brand']);
+            $query->whereHas('brand', fn ($q) => $q->whereIn('slug', $filters['brand']));
         }
 
         if (isset($filters['ram'])) {

@@ -29,7 +29,7 @@ class HomeController extends Controller
         $featured = Product::visible()
             ->where('is_featured', true)
             ->whereHas('category', fn ($q) => $q->where('is_active', true))
-            ->with(['category', 'images'])
+            ->with(['category', 'brand', 'images'])
             ->latest('id')
             ->take(self::FEATURED_COUNT)
             ->get()

@@ -22,9 +22,9 @@ class Product extends Model
 
     protected $fillable = [
         'category_id',
+        'brand_id',
         'name',
         'slug',
-        'brand',
         'ram_gb',
         'storage_gb',
         'screen_size',
@@ -32,7 +32,6 @@ class Product extends Model
         'member_price',
         'stock',
         'description',
-        'specifications',
         'is_featured',
         'status',
     ];
@@ -50,6 +49,19 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    /**
+     * Lines of the specification table on the product page, in display order.
+     */
+    public function specifications(): HasMany
+    {
+        return $this->hasMany(ProductSpecification::class)->orderBy('sort_order');
     }
 
     public function images(): HasMany

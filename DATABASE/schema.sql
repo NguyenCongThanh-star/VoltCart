@@ -7,7 +7,7 @@
 -- Usage:  mysql -u root voltcart < DATABASE/schema.sql
 -- Table descriptions and the ERD: DATABASE/ERD.md
 --
--- Part 1: application tables (9). Part 2: tables Laravel needs to run
+-- Part 1: application tables (11). Part 2: tables Laravel needs to run
 -- (sessions, cache, queue, password reset).
 
 SET NAMES utf8mb4;
@@ -50,13 +50,25 @@ CREATE TABLE `categories` (
   UNIQUE KEY `categories_slug_unique` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+DROP TABLE IF EXISTS `brands`;
+CREATE TABLE `brands` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `slug` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `brands_name_unique` (`name`),
+  UNIQUE KEY `brands_slug_unique` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 DROP TABLE IF EXISTS `products`;
 CREATE TABLE `products` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `category_id` bigint unsigned NOT NULL,
   `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `brand` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `brand_id` bigint unsigned NOT NULL,
   `ram_gb` smallint unsigned DEFAULT NULL,
   `storage_gb` smallint unsigned DEFAULT NULL,
   `screen_size` decimal(3,1) DEFAULT NULL,
@@ -64,7 +76,6 @@ CREATE TABLE `products` (
   `member_price` bigint unsigned NOT NULL,
   `stock` int unsigned NOT NULL DEFAULT '0',
   `description` text COLLATE utf8mb4_unicode_ci,
-  `specifications` text COLLATE utf8mb4_unicode_ci,
   `is_featured` tinyint(1) NOT NULL DEFAULT '0',
   `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
   `created_at` timestamp NULL DEFAULT NULL,
@@ -72,10 +83,11 @@ CREATE TABLE `products` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `products_slug_unique` (`slug`),
   KEY `products_category_id_foreign` (`category_id`),
-  KEY `products_brand_index` (`brand`),
+  KEY `products_brand_id_foreign` (`brand_id`),
   KEY `products_ram_gb_index` (`ram_gb`),
   KEY `products_guest_price_index` (`guest_price`),
   KEY `products_status_index` (`status`),
+  CONSTRAINT `products_brand_id_foreign` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `products_category_id_foreign` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -92,6 +104,18 @@ CREATE TABLE `product_images` (
   PRIMARY KEY (`id`),
   KEY `product_images_product_id_foreign` (`product_id`),
   CONSTRAINT `product_images_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `product_specifications`;
+CREATE TABLE `product_specifications` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `product_id` bigint unsigned NOT NULL,
+  `label` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `value` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `sort_order` smallint unsigned NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `product_specifications_product_id_label_unique` (`product_id`,`label`),
+  CONSTRAINT `product_specifications_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS `coupons`;

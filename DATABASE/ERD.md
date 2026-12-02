@@ -5,6 +5,7 @@
 - DBMS: MySQL 8.4, InnoDB, `utf8mb4_unicode_ci`
 
 The store sells one product category (consumer electronics: phones, laptops, accessories).
+There are 11 application tables.
 All money is stored as whole Vietnamese dong in `BIGINT UNSIGNED` columns, so there is no rounding.
 
 ## 1. Tables at a glance
@@ -13,8 +14,10 @@ All money is stored as whole Vietnamese dong in `BIGINT UNSIGNED` columns, so th
 |---|---|---|
 | `users` | A customer or administrator account | Has many `orders`, has at most one `cart` |
 | `categories` | A product group (Smartphones, Laptops, Accessories) | Has many `products` |
-| `products` | A product for sale, with a guest price and a member price | Belongs to a `category`; has many `product_images` |
+| `brands` | A manufacturer (Apple, Samsung, ...) | Has many `products` |
+| `products` | A product for sale, with a guest price and a member price | Belongs to a `category` and a `brand`; has many `product_images` and `product_specifications` |
 | `product_images` | One image of a product | Belongs to a `product` |
+| `product_specifications` | One line of a product's specification table (label and value) | Belongs to a `product` |
 | `coupons` | A discount code: fixed amount off above a minimum order | Used by `carts` and `orders` |
 | `carts` | The shopping cart of one member or one guest browser session | Has many `cart_items`; may hold one `coupon` |
 | `cart_items` | A product and quantity in a cart | Belongs to a `cart` and a `product` |
@@ -26,7 +29,9 @@ All money is stored as whole Vietnamese dong in `BIGINT UNSIGNED` columns, so th
 | Relationship | Cardinality | Foreign key | On delete of the parent |
 |---|---|---|---|
 | Category → products | 1 : N | `products.category_id` (required) | **Restrict**: a category with products cannot be deleted |
+| Brand → products | 1 : N | `products.brand_id` (required) | **Restrict**: a brand with products cannot be deleted |
 | Product → images | 1 : N | `product_images.product_id` | Cascade |
+| Product → specifications | 1 : N | `product_specifications.product_id` | Cascade |
 | User → orders | 1 : N (0..1 user per order) | `orders.user_id` (null = guest order) | **Restrict**: keeps order history |
 | Coupon → orders | 1 : N (0..1 coupon per order) | `orders.coupon_id` | **Restrict**: coupons are switched off, not deleted |
 | Order → order items | 1 : N (at least 1) | `order_items.order_id` | Cascade |
@@ -70,20 +75,28 @@ except `order_items` and `cart_items`.
 | `sort_order` | smallint | menu order |
 | `is_active` | boolean | hidden from the shop when false |
 
+### brands
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | bigint | PK |
+| `name` | varchar(60) | UK, shown to customers (`Apple`) |
+| `slug` | varchar(80) | UK, used in the filter URL (`?brand[]=apple`) |
+
 ### products
 
 | Column | Type | Notes |
 |---|---|---|
 | `id` | bigint | PK |
 | `category_id` | bigint | FK → `categories.id` |
+| `brand_id` | bigint | FK → `brands.id` |
 | `name` | varchar(255) | |
 | `slug` | varchar(255) | UK, product detail URL `/products/{slug}` |
-| `brand` | varchar(60) | indexed, used by the filter |
 | `ram_gb`, `storage_gb`, `screen_size` | number | optional specifications used by the filter |
 | `guest_price` | bigint | price for guests (VND), indexed for sorting |
 | `member_price` | bigint | price for logged-in members (VND); the admin form should keep it at or below `guest_price` |
 | `stock` | int unsigned | quantity in stock; 0 = out of stock |
-| `description`, `specifications` | text | shown on the detail page |
+| `description` | text | shown on the detail page |
 | `is_featured` | boolean | shown on the home page |
 | `status` | varchar(20) | `active` or `hidden`; indexed |
 
@@ -97,6 +110,19 @@ except `order_items` and `cart_items`.
 | `alt_text` | varchar(255) | alternative text for the image |
 | `is_primary` | boolean | the image shown in lists and in the cart |
 | `sort_order` | smallint | gallery order |
+
+### product_specifications
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | bigint | PK |
+| `product_id` | bigint | FK → `products.id` |
+| `label` | varchar(60) | for example `Chip`, `Battery`, `Camera` |
+| `value` | varchar(255) | for example `Apple A16 Bionic` |
+| `sort_order` | smallint | order of the lines on the detail page |
+
+UK (`product_id`, `label`): a label appears once per product.
+RAM, storage and screen size stay as columns of `products` because the filters search them as numbers.
 
 ### coupons
 
@@ -164,8 +190,15 @@ UK (`order_id`, `product_id`): one line per product in an order.
 
 ## 4. Design decisions
 
+**First normal form.** Every cell holds one value. The specification table of a product is stored as
+rows of `product_specifications`, not as one text column with many "Label: value" lines.
+
+**Brands in their own table.** A brand name is written once in `brands`; products point to it with
+`brand_id`. Without this table, the same brand could be typed as `Apple` and `apple` and appear twice in
+the brand filter (an update anomaly), and a brand could not exist before its first product.
+
 **Normalised to BCNF.** In every table, each non-trivial functional dependency has a candidate key on its
-left side. Values that can be calculated are not stored:
+left side (section 5). Values that can be calculated are not stored:
 
 | Not stored | Calculated as |
 |---|---|
@@ -189,13 +222,44 @@ details are always stored on the order itself.
 refuse invalid order statuses, payment methods, quantities below 1, a discount without a coupon, and a cart
 with no owner or two owners. The application checks the same rules first and shows a clear message.
 
-## 5. Planned for week 7
+## 5. Candidate keys and functional dependencies
+
+`id` is the surrogate primary key of every table. The other candidate keys are enforced with UNIQUE
+indexes. For each table, every attribute depends on a whole candidate key and on nothing else, so each
+determinant is a candidate key (BCNF).
+
+| Table | Candidate keys | Functional dependencies |
+|---|---|---|
+| `users` | `id`, `email` | `id` → all columns; `email` → `id` |
+| `categories` | `id`, `slug` | `id` → all columns; `slug` → `id` |
+| `brands` | `id`, `name`, `slug` | `id` → `name`, `slug`; `name` → `id`; `slug` → `id` |
+| `products` | `id`, `slug` | `id` → all columns, including `category_id` and `brand_id`; `slug` → `id` |
+| `product_images` | `id` | `id` → all columns |
+| `product_specifications` | `id`, (`product_id`, `label`) | (`product_id`, `label`) → `value`, `sort_order` |
+| `coupons` | `id`, `code` | `id` → all columns; `code` → `id` |
+| `carts` | `id`, `user_id`, `session_id` | each owner has one cart: `user_id` → `id`, `session_id` → `id` |
+| `cart_items` | `id`, (`cart_id`, `product_id`) | (`cart_id`, `product_id`) → `quantity` |
+| `orders` | `id`, `code` | `id` → all columns; `code` → `id` |
+| `order_items` | `id`, (`order_id`, `product_id`) | (`order_id`, `product_id`) → `product_name`, `unit_price`, `quantity` |
+
+Dependencies that would break BCNF and how the design avoids them:
+
+| Possible dependency | Why it does not appear |
+|---|---|
+| `brand name` → brand data inside `products` | Brand data lives in `brands`; `products` holds only `brand_id` |
+| `product_id` → `unit_price` in `cart_items` | The cart stores no price; it is read from `products` each time |
+| `product_id` → `product_name`, `unit_price` in `order_items` | Not a dependency: the values are copied at purchase and the product's name and price may change later (rule R-04) |
+| `user_id` → customer name, phone and address in `orders` | Not a dependency: the customer types the delivery details for each order, and guest orders have no `user_id` |
+| `coupon_id` → `discount` in `orders` | Not a dependency: the discount is copied at purchase and is limited by the subtotal; the coupon may change later |
+| `order_id` → subtotal or total | Not stored: calculated from `order_items`, `discount` and `shipping_fee` |
+
+## 6. Planned for week 7
 
 The ERD also shows `conversations` and `messages` for the customer chat feature, approved by the
 instructor at session 04. These two tables are not in `schema.sql` yet; they will be added with the
 chat migration.
 
-## 6. Laravel framework tables
+## 7. Laravel framework tables
 
 `schema.sql` also creates the tables Laravel needs to run: `sessions` (logged-in and guest sessions,
 which identify guest carts), `password_reset_tokens`, `cache`, `cache_locks`, `jobs`, `job_batches`
