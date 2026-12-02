@@ -3,6 +3,7 @@
 use App\Http\Controllers\Shop\CartController;
 use App\Http\Controllers\Shop\CheckoutController;
 use App\Http\Controllers\Shop\HomeController;
+use App\Http\Controllers\Shop\ProductController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,8 +15,8 @@ use Illuminate\Support\Facades\Route;
 |
 | URLs:
 |   GET    /                        home page                       (C-01)
-|   GET    /products                list, search, filter, sort      (C-02, C-03, C-04)  planned
-|   GET    /products/{slug}         product detail                  (C-05)              planned
+|   GET    /products                list, search, filter, sort      (C-02, C-03, C-04)
+|   GET    /products/{slug}         product detail                  (C-05)
 |   GET    /cart                    cart page (JSON if asked)       (C-10)
 |   POST   /cart/items              add to cart (AJAX)              (C-10, C-11)
 |   PATCH  /cart/items/{productId}  change the quantity (AJAX)      (C-10, C-11)
@@ -27,9 +28,13 @@ use Illuminate\Support\Facades\Route;
 |   GET    /checkout/confirmation   order placed page               (C-16)
 |
 | The JSON of the cart API is described in DOCUMENTATION/guides/CART_API.md.
+| The variables of the product pages are listed in DOCUMENTATION/guides/PRODUCT_PAGES.md.
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
 
 Route::prefix('cart')->name('cart.')->controller(CartController::class)->group(function () {
     Route::get('/', 'index')->name('index');

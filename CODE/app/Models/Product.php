@@ -78,4 +78,16 @@ class Product extends Model
     {
         return $this->stock > 0;
     }
+
+    /**
+     * URL of the image shown in lists and in the cart: the primary image,
+     * otherwise the first one, or null if the product has no image.
+     * Load the images first (->with('images')) to avoid one query per product.
+     */
+    public function primaryImageUrl(): ?string
+    {
+        $image = $this->images->firstWhere('is_primary', true) ?? $this->images->first();
+
+        return $image ? asset('storage/'.$image->path) : null;
+    }
 }

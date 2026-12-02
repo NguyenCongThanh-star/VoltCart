@@ -240,7 +240,7 @@ class CartService
                     'product_id' => $product->id,
                     'name' => $product->name,
                     'url' => url('/products/'.$product->slug),
-                    'image' => $this->imageUrl($product),
+                    'image' => $product->primaryImageUrl(),
                     'unit_price' => $unitPrice,
                     'quantity' => $item->quantity,
                     'line_total' => $unitPrice * $item->quantity,
@@ -355,12 +355,5 @@ class CartService
             $item->quantity > $product->stock => self::PROBLEM_NOT_ENOUGH,
             default => null,
         };
-    }
-
-    private function imageUrl(Product $product): ?string
-    {
-        $image = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
-
-        return $image ? asset('storage/'.$image->path) : null;
     }
 }
