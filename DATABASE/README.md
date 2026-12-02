@@ -1,10 +1,19 @@
 # DATABASE
 
-This folder will contain:
+| File | Content |
+|---|---|
+| [`ERD.md`](ERD.md) | Database design: tables, relationships, constraints and design decisions |
+| [`schema.sql`](schema.sql) | MySQL schema exported from the Laravel migrations |
+| `sample-database-data.sql` | Sample data for testing and the demo (to be added) |
 
-- `schema.sql` – database schema exported from MySQL (or generated from the Laravel migrations)
-- `sample-database-data.sql` – sample data for testing and the demo
-- ERD / database design files
+The ERD diagram is in `DOCUMENTATION/analysis/diagrams/erd/ERD-database.pdf`.
 
-Planned main tables: `users`, `categories`, `products`, `product_images`, `carts`, `cart_items`,
-`orders`, `order_items`, `coupons`.
+The Laravel migrations in `CODE/database/migrations` are the source of truth. The normal way to build the
+database is `php artisan migrate` (see `DOCUMENTATION/SETUP.md`). `schema.sql` is for reading the design or
+for creating the tables without Laravel:
+
+```
+mysql -u root voltcart < DATABASE/schema.sql
+```
+
+After changing a migration, export `schema.sql` again so the two stay the same.
