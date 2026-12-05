@@ -2,8 +2,8 @@
 
 Team WEB_2627302_10 · Project: VoltCart – Smartphones & Laptops Store
 
-This is the agreed list of requirements for the project. It is the English version of
-`DOCUMENTATION/analysis/PHAN_TICH_NGHIEP_VU.md` and replaces the initial feature list of Checkpoint 01.
+This is the agreed list of requirements for the project. It is the final version of
+`DOCUMENTATION/analysis/BUSINESS_ANALYSIS.md` and replaces the initial feature list of Checkpoint 01.
 Each requirement has a code (C = customer, Q = administrator, U = user interface, M = advanced,
 R = business rule) that is also used in the source code comments and in `TEST_CASES.xlsx`.
 

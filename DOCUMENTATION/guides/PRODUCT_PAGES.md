@@ -1,97 +1,97 @@
-# Trang chủ, danh sách và chi tiết sản phẩm
+# Home page, product list and product detail
 
-Tài liệu cho Mẫn (view) và Thành (backend), viết ngày 02/12/2026.
-Code backend nằm ở `CODE/app/Http/Controllers/Shop/HomeController.php` và `ProductController.php`.
-View do Mẫn viết. Backend chỉ truyền biến vào view.
+For Mẫn (views) and Thành (backend), written on 02/12/2026.
+The backend code is in `CODE/app/Http/Controllers/Shop/HomeController.php` and `ProductController.php`.
+Mẫn writes the views. The backend only passes variables to the views.
 
-## 1. Route
+## 1. Routes
 
-| Trang | URL | Tên route | View |
+| Page | URL | Route name | View |
 |---|---|---|---|
-| Trang chủ (C-01) | `GET /` | `home` | `shop/home.blade.php` |
-| Danh sách, tìm, lọc, sắp xếp (C-02 → C-04) | `GET /products` | `products.index` | `shop/products/index.blade.php` |
-| Chi tiết (C-05) | `GET /products/{slug}` | `products.show` | `shop/products/show.blade.php` (**chưa có**) |
+| Home (C-01) | `GET /` | `home` | `shop/home.blade.php` |
+| List, search, filter, sort (C-02 → C-04) | `GET /products` | `products.index` | `shop/products/index.blade.php` |
+| Detail (C-05) | `GET /products/{slug}` | `products.show` | `shop/products/show.blade.php` (**not written yet**) |
 
-Link tới trang chi tiết: `route('products.show', $product->slug)`.
-Sản phẩm bị ẩn, sản phẩm thuộc danh mục bị tắt, hoặc slug sai đều trả về trang 404.
+Link to the detail page: `route('products.show', $product->slug)`.
+A hidden product, a product in a switched-off category, or a wrong slug all return the 404 page.
 
-## 2. Tham số trên URL của `/products`
+## 2. URL parameters of `/products`
 
-Tên tham số giữ đúng như form `shop/partials/filters.blade.php` đang dùng.
+The parameter names are the same as in the form `shop/partials/filters.blade.php`.
 
-| Tham số | Ví dụ | Ý nghĩa |
+| Parameter | Example | Meaning |
 |---|---|---|
-| `q` | `?q=iphone` | Tìm theo tên sản phẩm hoặc tên hãng |
-| `category` | `?category=laptops` hoặc `?category[]=laptops&category[]=accessories` | Slug danh mục; truyền một giá trị (từ menu) hay mảng (từ form lọc) đều được |
-| `brand[]` | `?brand[]=apple&brand[]=samsung` | **Slug của hãng** trong bảng `brands`, không phải `brand-a` |
-| `ram[]` | `?ram[]=8&ram[]=16` | Số GB |
-| `min_price`, `max_price` | `?min_price=5000000` | Lọc theo **giá mà người xem phải trả**: giá khách hoặc giá thành viên |
-| `sort` | `newest` (mặc định), `price-asc`, `price-desc` | Sắp xếp theo giá cũng dùng giá mà người xem phải trả |
-| `page` | `?page=2` | Mỗi trang 12 sản phẩm; link sang trang khác vẫn giữ nguyên các bộ lọc |
+| `q` | `?q=iphone` | Searches the product name or the brand name |
+| `category` | `?category=laptops` or `?category[]=laptops&category[]=accessories` | Category slug; one value (from the menu) or an array (from the filter form) both work |
+| `brand[]` | `?brand[]=apple&brand[]=samsung` | **Brand slug** from the `brands` table, not `brand-a` |
+| `ram[]` | `?ram[]=8&ram[]=16` | Number of GB |
+| `min_price`, `max_price` | `?min_price=5000000` | Filter by **the price the visitor pays**: guest price or member price |
+| `sort` | `newest` (default), `price-asc`, `price-desc` | Sorting by price also uses the price the visitor pays |
+| `page` | `?page=2` | 12 products per page; links to other pages keep the filters |
 
-Khi một tham số sai (chẳng hạn giá thấp lớn hơn giá cao, hay giá không phải số), backend **bỏ qua tham số đó** và các bộ lọc còn lại vẫn áp dụng.
-Câu báo lỗi nằm trong `$errors`, ví dụ `@error('min_price') ... @enderror`.
+When a parameter is wrong (for example the lowest price is higher than the highest price, or a price is not a number), the backend **ignores that parameter** and the other filters still apply.
+The error message is in `$errors`, for example `@error('min_price') ... @enderror`.
 
-## 3. Biến truyền vào view
+## 3. Variables passed to the views
 
 ### `shop/home.blade.php`
 
-| Biến | Kiểu | Nội dung |
+| Variable | Type | Content |
 |---|---|---|
-| `$featured` | Collection of `Product` | Tối đa 8 sản phẩm có `is_featured`, mới nhất trước |
-| `$categories` | Collection of `Category` | Danh mục đang bật, theo `sort_order` (`name`, `slug`) |
-| `$priceType` | `"guest"` hoặc `"member"` | Người xem đang được tính giá khách hay giá thành viên |
+| `$featured` | Collection of `Product` | Up to 8 products with `is_featured`, newest first |
+| `$categories` | Collection of `Category` | Active categories, by `sort_order` (`name`, `slug`) |
+| `$priceType` | `"guest"` or `"member"` | Whether the visitor gets guest prices or member prices |
 
 ### `shop/products/index.blade.php`
 
-| Biến | Kiểu | Nội dung |
+| Variable | Type | Content |
 |---|---|---|
-| `$products` | Paginator of `Product` | Kết quả của trang hiện tại. Có `$products->total()` (số kết quả) và `$products->links()` (nút phân trang) |
-| `$filters` | array | Các bộ lọc **đang áp dụng** sau khi đã kiểm tra, ví dụ `$filters['brand'] ?? []`; luôn có `sort` |
-| `$categories` | Collection of `Category` | Dùng để vẽ ô chọn danh mục (`value="{{ $c->slug }}"`) |
-| `$brands` | Collection of `Brand` | Các hãng đang có sản phẩm hiển thị, theo thứ tự chữ cái. Checkbox: `value="{{ $b->slug }}"`, chữ hiện ra là `{{ $b->name }}` |
-| `$ramOptions` | Collection of int | Các mức RAM đang có, ví dụ `[6, 8, 16]` |
-| `$sorts` | array | `['newest' => 'Newest', 'price-asc' => ..., 'price-desc' => ...]` để vẽ `<select>` |
-| `$priceType` | `"guest"` hoặc `"member"` | |
+| `$products` | Paginator of `Product` | Results of the current page. `$products->total()` gives the number of results, `$products->links()` the paging buttons |
+| `$filters` | array | The filters **in use** after validation, for example `$filters['brand'] ?? []`; always contains `sort` |
+| `$categories` | Collection of `Category` | For the category checkboxes (`value="{{ $c->slug }}"`) |
+| `$brands` | Collection of `Brand` | Brands that have products on show, in alphabetical order. Checkbox: `value="{{ $b->slug }}"`, label `{{ $b->name }}` |
+| `$ramOptions` | Collection of int | RAM sizes available, for example `[6, 8, 16]` |
+| `$sorts` | array | `['newest' => 'Newest', 'price-asc' => ..., 'price-desc' => ...]` for the `<select>` |
+| `$priceType` | `"guest"` or `"member"` | |
 
-Khi không có kết quả (`$products->isEmpty()`), hiện câu "Không tìm thấy sản phẩm phù hợp" và link xóa bộ lọc.
+When there are no results (`$products->isEmpty()`), show "No matching products found" and a link that clears the filters.
 
 ### `shop/products/show.blade.php`
 
-| Biến | Nội dung |
+| Variable | Content |
 |---|---|
-| `$product` | Sản phẩm, đã nạp sẵn `category`, `brand`, `images` và `specifications` |
-| `$priceType` | `"guest"` hoặc `"member"` |
+| `$product` | The product, with `category`, `brand`, `images` and `specifications` already loaded |
+| `$priceType` | `"guest"` or `"member"` |
 
-## 4. Mỗi `$product` có sẵn
+## 4. What every `$product` has
 
-| Thuộc tính | Ghi chú |
+| Attribute | Notes |
 |---|---|
-| `name`, `slug`, `ram_gb`, `storage_gb`, `screen_size` | `ram_gb`, `storage_gb` và `screen_size` có thể là `null` (ví dụ phụ kiện) |
-| `brand->name`, `brand->slug` | Hãng sản xuất (bảng `brands`) |
-| `guest_price`, `member_price` | Số nguyên VND. Trang danh sách và trang chi tiết hiện cả hai giá (C-05) |
-| `price` | **Giá người xem phải trả** (R-02). Đây là giá nên làm nổi bật |
-| `stock` | `0` nghĩa là hết hàng: hiện "Hết hàng" và khóa nút "Thêm vào giỏ" |
-| `description` | Văn bản thường, in ra bằng `{{ }}` (không dùng `{!! !!}`) |
-| `specifications` | Chỉ có ở trang chi tiết. Mỗi dòng có `label` và `value`, đã xếp theo thứ tự hiển thị. Vẽ thành bảng: `@foreach ($product->specifications as $spec) <tr><th>{{ $spec->label }}</th><td>{{ $spec->value }}</td></tr> @endforeach` |
-| `is_featured` | Hiện nhãn "Nổi bật" |
-| `image_url` | Ảnh chính, nếu không có thì ảnh đầu tiên; `null` khi sản phẩm chưa có ảnh, lúc đó dùng ảnh placeholder |
-| `images` | Mọi ảnh, theo `sort_order`; mỗi ảnh có `path` và `alt_text`. URL ảnh: `asset('storage/'.$image->path)` |
+| `name`, `slug`, `ram_gb`, `storage_gb`, `screen_size` | `ram_gb`, `storage_gb` and `screen_size` may be `null` (for example accessories) |
+| `brand->name`, `brand->slug` | Manufacturer (`brands` table) |
+| `guest_price`, `member_price` | Whole numbers in VND. The list and the detail page show both prices (C-05) |
+| `price` | **The price the visitor pays** (R-02). This is the price to highlight |
+| `stock` | `0` means out of stock: show "Out of stock" and disable "Add to cart" |
+| `description` | Plain text, print it with `{{ }}` (not `{!! !!}`) |
+| `specifications` | Detail page only. Each line has `label` and `value`, already in display order. Draw a table: `@foreach ($product->specifications as $spec) <tr><th>{{ $spec->label }}</th><td>{{ $spec->value }}</td></tr> @endforeach` |
+| `is_featured` | Show a "Featured" label |
+| `image_url` | The primary image, otherwise the first image; `null` when the product has no image, then use a placeholder |
+| `images` | All images, by `sort_order`; each has `path` and `alt_text`. Image URL: `asset('storage/'.$image->path)` |
 | `category->name`, `category->slug` | |
 
-Định dạng tiền dùng chung một cách cho mọi trang:
+Format money the same way on every page:
 
 ```blade
 {{ number_format($product->price, 0, ',', '.') }} ₫
 ```
 
-## 5. Nút "Thêm vào giỏ"
+## 5. "Add to cart" button
 
-Nút này gọi API giỏ hàng bằng AJAX, theo `CART_API.md`:
-`POST /cart/items` với `{ "product_id": {{ $product->id }}, "quantity": 1 }`.
-Sau đó cập nhật số trên icon giỏ (`#cart-count`) bằng `data.cart.count`.
+The button calls the cart API with AJAX, as described in `CART_API.md`:
+`POST /cart/items` with `{ "product_id": {{ $product->id }}, "quantity": 1 }`.
+Then update the number on the cart icon (`#cart-count`) with `data.cart.count`.
 
-Để AJAX chạy được, layout `layouts/app.blade.php` cần thêm ba chỗ:
-- Thêm `<meta name="csrf-token" content="{{ csrf_token() }}">` vào `<head>`.
-- Đổi số `0` cứng thành `{{ $cartCount }}`.
-- Đổi `url('/login')` và `url('/cart')` thành `route('login')` và `route('cart.index')`, vì hai route này đã có.
+For AJAX to work, the layout `layouts/app.blade.php` needs three changes:
+- Add `<meta name="csrf-token" content="{{ csrf_token() }}">` to `<head>`.
+- Replace the fixed `0` with `{{ $cartCount }}`.
+- Replace `url('/login')` and `url('/cart')` with `route('login')` and `route('cart.index')`, since both routes now exist.

@@ -1,95 +1,100 @@
-# Bản đồ source code VoltCart
+# VoltCart source code map
 
-Đọc file này để biết **muốn tìm hoặc sửa cái gì thì vào đâu**. Không cần biết code vẫn đọc được.
+Read this file to know **where to look when you want to find or change something**. You can read it without knowing the code.
 
-## 1. Một trang web được tạo ra như thế nào
+## 1. How a page is built
 
-Khi khách mở một địa chỉ, ví dụ `/products`, yêu cầu đi qua 4 chặng:
+When a customer opens an address such as `/products`, the request goes through 4 stages:
 
-| Chặng | Nằm ở đâu | Làm gì | Ví dụ đời thường |
+| Stage | Where | What it does | Everyday comparison |
 |---|---|---|---|
-| 1. Route | `CODE/routes/` | Xem địa chỉ và chọn người xử lý | Lễ tân chỉ khách tới đúng quầy |
-| 2. Controller | `CODE/app/Http/Controllers/` | Nhận yêu cầu, lấy dữ liệu, chọn trang trả về | Nhân viên quầy |
-| 3. Model / Service | `CODE/app/Models/`, `CODE/app/Services/` | Đọc, ghi database và áp dụng quy tắc nghiệp vụ | Kho hàng và sổ quy định |
-| 4. View | `CODE/resources/views/` | Dựng trang HTML để hiển thị | Tờ giấy đưa lại cho khách |
+| 1. Route | `CODE/routes/` | Reads the address and picks who handles it | The receptionist sends the customer to the right desk |
+| 2. Controller | `CODE/app/Http/Controllers/` | Receives the request, gets the data, chooses the page to return | The clerk at the desk |
+| 3. Model / Service | `CODE/app/Models/`, `CODE/app/Services/` | Reads and writes the database and applies the business rules | The stock room and the rule book |
+| 4. View | `CODE/resources/views/` | Builds the HTML page to show | The sheet of paper handed back to the customer |
 
-## 2. Ba khu vực
+## 2. Three areas
 
-Code được chia theo ba khu vực. Tên thư mục giống nhau ở controller, view và route, nên biết khu vực là biết chỗ tìm.
+The code is split into three areas. The folder names are the same for controllers, views and routes, so knowing the area tells you where to look.
 
-| Khu vực | Dành cho | Tính năng | Controller | View | Route |
+| Area | For | Features | Controllers | Views | Routes |
 |---|---|---|---|---|---|
-| **Shop** | Khách vãng lai, thành viên | Trang chủ, sản phẩm, tìm kiếm, giỏ hàng, checkout, chat | `Controllers/Shop/` | `views/shop/` | `routes/shop.php` |
-| **Account** | Thành viên | Đăng ký, đăng nhập, hồ sơ, lịch sử đơn | `Controllers/Account/` | `views/account/` | `routes/account.php` |
-| **Admin** | Quản trị viên | Sản phẩm, đơn hàng, khách hàng, mã giảm giá, báo cáo | `Controllers/Admin/` | `views/admin/` | `routes/admin.php` |
+| **Shop** | Guests and members | Home, products, search, cart, checkout, chat | `Controllers/Shop/` | `views/shop/` | `routes/shop.php` |
+| **Account** | Members | Register, login, profile, order history | `Controllers/Account/` | `views/account/` | `routes/account.php` |
+| **Admin** | Administrators | Products, orders, customers, coupons, reports | `Controllers/Admin/` | `views/admin/` | `routes/admin.php` |
 
-## 3. Từng thư mục trong `CODE/`
+## 3. The folders in `CODE/`
 
-### Thư mục nhóm làm việc hằng ngày
+### Folders the team works in every day
 
-| Thư mục / file | Chứa gì |
+| Folder / file | Contains |
 |---|---|
-| `routes/web.php` | Chỉ gọi 3 file route bên dưới. Không thêm đường dẫn vào đây. |
-| `routes/shop.php`, `account.php`, `admin.php` | Danh sách địa chỉ của từng khu vực. Đầu mỗi file có bảng các địa chỉ dự kiến. |
-| `app/Http/Controllers/Shop/`, `Account/`, `Admin/` | Controller của từng khu vực. |
-| `app/Http/Middleware/` | Bộ lọc chạy trước controller. `EnsureUserIsAdmin` chặn người thường vào `/admin`. |
-| `app/Models/` | Mỗi file là một bảng trong database: `User`, `Category`, `Product`, `ProductImage`. |
-| `app/Services/` | Quy tắc nghiệp vụ dùng chung (xem mục 4). |
-| `resources/views/layouts/` | Khung trang dùng chung: header, footer (khách) và sidebar (admin). |
-| `resources/views/components/` | Mảnh giao diện dùng lại nhiều nơi: thẻ sản phẩm, hộp thông báo, phân trang. |
-| `resources/views/shop/`, `account/`, `admin/` | Các trang của từng khu vực. |
-| `public/css/`, `public/js/`, `public/images/` | CSS, JavaScript và ảnh tự viết. Trình duyệt tải trực tiếp từ đây. |
-| `database/migrations/` | Mỗi file tạo một bảng. Chạy bằng `php artisan migrate`. |
-| `database/seeders/` | Code nạp dữ liệu mẫu. |
+| `routes/web.php` | Only loads the 3 route files below. Do not add addresses here. |
+| `routes/shop.php`, `account.php`, `admin.php` | The addresses of each area. Each file starts with a table of its addresses. |
+| `app/Http/Controllers/Shop/`, `Account/`, `Admin/` | Controllers of each area. |
+| `app/Http/Requests/` | Form validation rules (Form Requests), for example `RegisterRequest`, `CheckoutRequest`. |
+| `app/Http/Middleware/` | Filters that run before a controller. `EnsureUserIsAdmin` keeps normal users out of `/admin`. |
+| `app/Models/` | One file per database table: `User`, `Category`, `Brand`, `Product`, `ProductImage`, `ProductSpecification`, `Coupon`, `Cart`, `CartItem`, `Order`, `OrderItem`. |
+| `app/Services/` | Shared business rules (see section 4). |
+| `app/Rules/` | Custom validation rules, for example `NotCommonPassword`. |
+| `app/Exceptions/BusinessRuleException.php` | The error thrown when a business rule is broken (not enough stock, invalid coupon…), with a code for JavaScript. |
+| `config/shop.php` | Store settings, for example the simulated bank transfer details. |
+| `resources/views/layouts/` | Shared page frames: header and footer (shop) and sidebar (admin). |
+| `resources/views/components/` | Pieces of interface used in many places: product card, message box, paging. |
+| `resources/views/shop/`, `account/`, `admin/` | The pages of each area. |
+| `public/css/`, `public/js/`, `public/images/` | Hand-written CSS, JavaScript and images. The browser loads them directly. |
+| `database/migrations/` | Each file creates one table. Run with `php artisan migrate`. |
+| `database/seeders/` | Code that loads the sample data. |
 
-### Thư mục của khung Laravel, hiếm khi sửa
+### Laravel framework folders, rarely changed
 
-| Thư mục / file | Chứa gì |
+| Folder / file | Contains |
 |---|---|
-| `config/` | Cấu hình: tên ứng dụng, database, session, mail… |
-| `bootstrap/app.php` | Khởi động ứng dụng, nơi đăng ký middleware. |
-| `storage/` | File do ứng dụng sinh ra: log lỗi, ảnh upload. Không sửa tay. |
-| `tests/`, `phpunit.xml` | Test tự động. |
-| `vendor/` | Thư viện tải về bằng `composer install`. Không sửa, không đưa lên GitHub. |
-| `composer.json`, `composer.lock` | Danh sách thư viện và phiên bản chính xác. |
-| `artisan` | Công cụ dòng lệnh của Laravel. |
-| `.env` | Cấu hình riêng từng máy (mật khẩu database). Không đưa lên GitHub. |
-| `.env.example` | Bản mẫu của `.env`. |
+| `config/` | Settings: application name, database, session, mail… |
+| `bootstrap/app.php` | Starts the application; middleware is registered here. |
+| `storage/` | Files created by the application: error logs, uploaded images. Do not edit by hand. |
+| `tests/`, `phpunit.xml` | Automated tests. |
+| `vendor/` | Libraries installed by `composer install`. Do not edit, do not put on GitHub. |
+| `composer.json`, `composer.lock` | The list of libraries and their exact versions. |
+| `artisan` | Laravel's command-line tool. |
+| `.env` | Settings of each machine (database password). Do not put on GitHub. |
+| `.env.example` | Template for `.env`. |
 
-## 4. Quy tắc nghiệp vụ nằm ở đâu
+## 4. Where the business rules are
 
-Mọi quy tắc trong [bản phân tích nghiệp vụ](../analysis/PHAN_TICH_NGHIEP_VU.md) (mã R-01 đến R-30) được viết **một lần** trong `app/Services/`. Controller chỉ gọi, không tự tính lại.
+Every rule in the [business analysis](../analysis/BUSINESS_ANALYSIS.md) (codes R-01 to R-31) is written **once** in `app/Services/`. Controllers call the services and never calculate on their own.
 
-| Service | Lo việc gì | Quy tắc |
+| Service | Handles | Rules |
 |---|---|---|
-| `PricingService` | Khách trả giá nào: giá khách hay giá thành viên | R-02, R-03 |
-| `CartService` | Thêm, sửa, xóa trong giỏ; kiểm tra tồn kho | R-05, R-06 |
-| `CouponService` | Kiểm tra và áp mã giảm giá | R-11 đến R-13 |
-| `OrderService` | Tạo đơn, trừ và cộng kho, đổi trạng thái đơn | R-04, R-07 đến R-10, R-14 đến R-19 |
+| `PricingService` | Which price the visitor pays: guest price or member price | R-02, R-03 |
+| `CartService` | Add, change, remove in the cart; stock check; cart totals; guest cart merge at login | R-05, R-06, R-13 to R-15, R-31 |
+| `CouponService` | Check a coupon and work out the discount | R-11, R-12 |
+| `OrderService` | Place the order, reduce and return stock, change the order status | R-04, R-07 to R-10, R-14, R-16 to R-19 |
 
-Hiện mới có `PricingService` chạy được. Ba service còn lại là khung, ghi sẵn quy tắc cần làm.
+The JSON returned to JavaScript is described in [CART_API.md](CART_API.md); the variables of the product pages in [PRODUCT_PAGES.md](PRODUCT_PAGES.md).
 
-## 5. Giá trị cố định
+## 5. Fixed values
 
-Các giá trị như quyền người dùng hay trạng thái sản phẩm được khai báo thành hằng số trong Model. Luôn dùng hằng số, không gõ tay chữ.
+Values such as user roles or product statuses are declared as constants in the models. Always use the constant, never type the text.
 
-| Thay vì gõ | Hãy dùng |
+| Instead of typing | Use |
 |---|---|
 | `'admin'` | `User::ROLE_ADMIN` |
 | `'locked'` | `User::STATUS_LOCKED` |
 | `'hidden'` | `Product::STATUS_HIDDEN` |
+| `'pending'`, `'cancelled'` | `Order::STATUS_PENDING`, `Order::STATUS_CANCELLED` |
 
-Gõ sai tên hằng số thì PHP báo lỗi ngay. Gõ sai chữ thì chương trình vẫn chạy nhưng cho kết quả sai.
+A misspelt constant makes PHP stop with an error at once. Misspelt text lets the program run but gives wrong results.
 
-## 6. Tra nhanh: muốn làm X thì sửa ở đâu
+## 6. Quick lookup: to do X, change Y
 
-| Muốn… | Sửa ở |
+| To… | Change |
 |---|---|
-| Đổi màu, font toàn trang | `public/css/` |
-| Sửa header, footer | `resources/views/layouts/` |
-| Thêm một trang mới | Xem [HOW_TO_ADD_FEATURE.md](HOW_TO_ADD_FEATURE.md) |
-| Thêm một cột vào bảng | Tạo migration mới trong `database/migrations/` |
-| Đổi cách tính giá | `app/Services/PricingService.php` |
-| Đổi phí giao hàng | `app/Services/OrderService.php` |
-| Thêm sản phẩm mẫu | `database/seeders/` và `DATA/sample-data/` |
-| Đổi mật khẩu database trên máy mình | `CODE/.env` |
+| Change colours and fonts of the whole site | `public/css/` |
+| Change the header or footer | `resources/views/layouts/` |
+| Add a new page | See [HOW_TO_ADD_FEATURE.md](HOW_TO_ADD_FEATURE.md) |
+| Add a column to a table | Create a new migration in `database/migrations/` |
+| Change how prices are chosen | `app/Services/PricingService.php` |
+| Change the delivery fee | `app/Services/OrderService.php` (`SHIPPING_FEE`) |
+| Add sample products | `database/seeders/` and `DATA/sample-data/` |
+| Change the database password on your machine | `CODE/.env` |

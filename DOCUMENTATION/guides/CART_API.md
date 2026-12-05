@@ -1,22 +1,22 @@
-# API giỏ hàng, mã giảm giá và checkout
+# Cart, coupon and checkout API
 
-Tài liệu cho Mẫn (JS, giao diện) và Thành (backend). Định dạng chốt ngày 22/11/2026.
+For Mẫn (JavaScript, interface) and Thành (backend). Format agreed on 22/11/2026.
 Code: `CODE/app/Http/Controllers/Shop/CartController.php`, `CODE/app/Services/CartService.php`.
 
-## 1. Danh sách API
+## 1. Endpoints
 
-| Việc | Method + URL | Body gửi lên | Tên route |
+| Action | Method + URL | Request body | Route name |
 |---|---|---|---|
-| Lấy giỏ hiện tại | `GET /cart` (kèm `Accept: application/json`) | — | `cart.index` |
-| Thêm vào giỏ (cộng dồn) | `POST /cart/items` | `{ "product_id": 12, "quantity": 1 }` | `cart.items.store` |
-| Đổi số lượng | `PATCH /cart/items/{product_id}` | `{ "quantity": 3 }` | `cart.items.update` |
-| Xóa một sản phẩm | `DELETE /cart/items/{product_id}` | — | `cart.items.destroy` |
-| Áp mã giảm giá | `POST /cart/coupon` | `{ "code": "VOLT200K" }` | `cart.coupon.store` |
-| Gỡ mã giảm giá | `DELETE /cart/coupon` | — | `cart.coupon.destroy` |
+| Get the current cart | `GET /cart` (with `Accept: application/json`) | — | `cart.index` |
+| Add to cart (quantities add up) | `POST /cart/items` | `{ "product_id": 12, "quantity": 1 }` | `cart.items.store` |
+| Change the quantity | `PATCH /cart/items/{product_id}` | `{ "quantity": 3 }` | `cart.items.update` |
+| Remove one product | `DELETE /cart/items/{product_id}` | — | `cart.items.destroy` |
+| Apply a coupon | `POST /cart/coupon` | `{ "code": "VOLT200K" }` | `cart.coupon.store` |
+| Remove the coupon | `DELETE /cart/coupon` | — | `cart.coupon.destroy` |
 
-`GET /cart` mở bằng trình duyệt thì trả trang `shop/cart.blade.php`, gọi bằng `fetch` với `Accept: application/json` thì trả JSON.
+`GET /cart` opened in the browser returns the page `shop/cart.blade.php`; called with `fetch` and `Accept: application/json` it returns JSON.
 
-**Header bắt buộc** cho mọi `fetch`:
+**Required headers** for every `fetch`:
 
 ```js
 const res = await fetch('/cart/items', {
@@ -31,9 +31,9 @@ const res = await fetch('/cart/items', {
 const data = await res.json();
 ```
 
-Layout cần có `<meta name="csrf-token" content="{{ csrf_token() }}">` trong `<head>`.
+The layout must have `<meta name="csrf-token" content="{{ csrf_token() }}">` in `<head>`.
 
-## 2. Phản hồi thành công (HTTP 200)
+## 2. Success response (HTTP 200)
 
 ```json
 {
@@ -66,20 +66,20 @@ Layout cần có `<meta name="csrf-token" content="{{ csrf_token() }}">` trong `
 }
 ```
 
-| Trường | Ý nghĩa |
+| Field | Meaning |
 |---|---|
-| `count` | Tổng số lượng của mọi dòng, hiện trên icon giỏ |
-| `subtotal` | Tổng thành tiền của các dòng **không có** `problem` |
-| `discount` | Tiền giảm của mã, 0 nếu không có mã |
-| `shipping_fee` | 30.000 khi có hàng để trả tiền, 0 khi giỏ trống (R-14) |
+| `count` | Total quantity of all lines, shown on the cart icon |
+| `subtotal` | Sum of the line totals of the lines **without** a `problem` |
+| `discount` | Amount taken off by the coupon, 0 without a coupon |
+| `shipping_fee` | 30,000 when there is something to pay for, 0 when the cart is empty (R-14) |
 | `total` | `subtotal − discount + shipping_fee` (R-15) |
-| `price_type` | `"member"` hoặc `"guest"`: đang tính giá thành viên hay giá khách |
-| `can_checkout` | `true` khi có hàng và không dòng nào có `problem`; dùng để bật/tắt nút "Thanh toán" |
-| `image` | `null` nếu sản phẩm chưa có ảnh |
+| `price_type` | `"member"` or `"guest"`: whether member prices or guest prices are used |
+| `can_checkout` | `true` when there are items and no line has a `problem`; use it to enable / disable the "Checkout" button |
+| `image` | `null` if the product has no image |
 
-**Giỏ trống:** `items` là `[]`, mọi số bằng 0, `coupon` là `null`, `can_checkout` là `false`.
+**Empty cart:** `items` is `[]`, every number is 0, `coupon` is `null`, `can_checkout` is `false`.
 
-## 3. Phản hồi lỗi (HTTP 422 hoặc 404)
+## 3. Error response (HTTP 422 or 404)
 
 ```json
 {
@@ -87,68 +87,68 @@ Layout cần có `<meta name="csrf-token" content="{{ csrf_token() }}">` trong `
   "code": "NOT_ENOUGH_STOCK",
   "message": "Only 8 of iPhone 15 128GB left in stock. The maximum quantity is 8.",
   "errors": { "quantity": ["Only 8 of iPhone 15 128GB left in stock. The maximum quantity is 8."] },
-  "cart": { "...": "giỏ hiện tại, không thay đổi" },
+  "cart": { "...": "the current cart, unchanged" },
   "notices": []
 }
 ```
 
-JS nên dựa vào `code` để quyết định làm gì; câu chữ của `message` có thể thay đổi.
+JavaScript should decide what to do from `code`; the wording of `message` may change.
 
-| HTTP | `code` | Khi nào | JS nên làm |
+| HTTP | `code` | When | What JavaScript should do |
 |---|---|---|---|
-| 422 | `VALIDATION` | Thiếu trường, số lượng không phải số nguyên từ 1 đến 999 | Hiện lỗi theo `errors` |
-| 422 | `NOT_ENOUGH_STOCK` | Số lượng vượt tồn kho (R-06) | Đưa ô số lượng về giá trị trong `cart`, hiện `message` |
-| 422 | `PRODUCT_UNAVAILABLE` | Sản phẩm không tồn tại, bị ẩn hoặc hết hàng (R-05) | Hiện `message`, khóa nút thêm |
-| 422 | `COUPON_INVALID` | Mã không tồn tại hoặc đã tắt (R-12) | Hiện lỗi dưới ô mã |
-| 422 | `COUPON_MIN_NOT_MET` | Tạm tính chưa đủ mức tối thiểu; `message` nói còn thiếu bao nhiêu | Hiện lỗi dưới ô mã |
-| 404 | `NOT_IN_CART` | Sửa/xóa sản phẩm không có trong giỏ | Vẽ lại giỏ từ `cart` |
-| 419 | (Laravel) | Phiên hết hạn, token CSRF cũ | Báo "Phiên đã hết hạn" và tải lại trang |
-| 500 | (Laravel) | Lỗi máy chủ | Báo lỗi chung, giữ nguyên giỏ |
+| 422 | `VALIDATION` | A field is missing, or the quantity is not a whole number from 1 to 999 | Show the errors from `errors` |
+| 422 | `NOT_ENOUGH_STOCK` | The quantity is above the stock (R-06) | Reset the quantity box to the value in `cart`, show `message` |
+| 422 | `PRODUCT_UNAVAILABLE` | The product does not exist, is hidden or is out of stock (R-05) | Show `message`, disable the add button |
+| 422 | `COUPON_INVALID` | The code does not exist or is switched off (R-12) | Show the error under the code box |
+| 422 | `COUPON_MIN_NOT_MET` | The subtotal is below the minimum; `message` says how much is missing | Show the error under the code box |
+| 404 | `NOT_IN_CART` | Changing or removing a product that is not in the cart | Redraw the cart from `cart` |
+| 419 | (Laravel) | Session expired, old CSRF token | Say "Your session has expired" and reload the page |
+| 500 | (Laravel) | Server error | Show a general error, keep the cart as it is |
 
-Lỗi 419 và 500 do Laravel trả, **không** có `ok`, `code` hay `cart`.
+Errors 419 and 500 come from Laravel and have **no** `ok`, `code` or `cart`.
 
-## 4. Thông báo phụ: `notices`
+## 4. Extra messages: `notices`
 
-Luôn có, thường là `[]`. Mỗi phần tử là `{ "code", "message" }`. Hiện mỗi notice thành một dòng thông báo riêng (ví dụ màu vàng).
+Always present, usually `[]`. Each item is `{ "code", "message" }`. Show each notice as its own message line (for example in yellow).
 
-| `code` | Khi nào |
+| `code` | When |
 |---|---|
-| `COUPON_REMOVED` | Mã tự bị gỡ vì tạm tính tụt dưới mức tối thiểu hoặc mã đã bị tắt (R-13) |
+| `COUPON_REMOVED` | The coupon was removed automatically because the subtotal fell below the minimum or the coupon was switched off (R-13) |
 
-## 5. Dòng có vấn đề: `problem`
+## 5. Lines with a problem: `problem`
 
-| `problem` | Nghĩa | Gợi ý giao diện |
+| `problem` | Meaning | Interface suggestion |
 |---|---|---|
-| `null` | Bình thường | — |
-| `"not_enough_stock"` | `quantity` lớn hơn `stock` | Viền vàng, "Chỉ còn N" |
-| `"out_of_stock"` | `stock` = 0 | Làm mờ dòng, "Hết hàng", nút xóa |
-| `"unavailable"` | Admin đã ẩn sản phẩm | Làm mờ dòng, "Ngừng bán", nút xóa |
+| `null` | Normal | — |
+| `"not_enough_stock"` | `quantity` is greater than `stock` | Yellow border, "Only N left" |
+| `"out_of_stock"` | `stock` = 0 | Dim the line, "Out of stock", remove button |
+| `"unavailable"` | The admin has hidden the product | Dim the line, "No longer sold", remove button |
 
-Dòng có `problem` không được cộng vào `subtotal`, và không checkout được cho tới khi khách sửa hoặc xóa dòng đó (R-07).
+Lines with a `problem` are not added to `subtotal`, and checkout is not possible until the customer fixes or removes the line (R-07).
 
-## 6. Quy ước
+## 6. Conventions
 
-- Tên trường dạng `snake_case`.
-- Tiền là số nguyên VND. JS tự định dạng, dùng chung một hàm trong `public/js/app.js`:
+- Field names in `snake_case`.
+- Money is a whole number of VND. JavaScript formats it with one shared function in `public/js/app.js`:
   ```js
   function formatVnd(n) { return new Intl.NumberFormat('vi-VN').format(n) + ' ₫'; }
   ```
-- Không có giá trị thì là `null`, không bỏ trường.
-- Thông báo bằng tiếng Anh cho toàn trang.
+- A missing value is `null`; fields are never left out.
+- Messages are in English for the whole site.
 
-## 7. Trang (không phải JSON)
+## 7. Pages (not JSON)
 
-| Trang | View (Mẫn viết) | Biến nhận được |
+| Page | View (written by Mẫn) | Variables received |
 |---|---|---|
-| `GET /cart` | `shop/cart.blade.php` | `$cart`, `$notices` (giống JSON); `session('error')` khi checkout bị trả về |
-| `GET /checkout` | `shop/checkout.blade.php` | `$cart`, `$notices`, `$prefill` (thông tin hồ sơ của thành viên) |
-| `GET /checkout/confirmation` | `shop/order-confirmation.blade.php` | `$order` (kèm `items`), `$bankTransfer` |
-| Mọi layout | `layouts/*.blade.php` | `$cartCount`: số trên icon giỏ khi tải trang |
+| `GET /cart` | `shop/cart.blade.php` | `$cart`, `$notices` (same as the JSON); `session('error')` when checkout sends the customer back |
+| `GET /checkout` | `shop/checkout.blade.php` | `$cart`, `$notices`, `$prefill` (the member's profile details) |
+| `GET /checkout/confirmation` | `shop/order-confirmation.blade.php` | `$order` (with `items`), `$bankTransfer` |
+| Every layout | `layouts/*.blade.php` | `$cartCount`: the number on the cart icon when the page loads |
 
-**Form checkout** gửi `POST /checkout` (route `checkout.store`) với: `customer_name`, `customer_email`, `customer_phone`, `shipping_address`, `payment_method` (`cod` hoặc `bank_transfer`), kèm `@csrf`.
-Ô nhập dùng `old('customer_name', $prefill['customer_name'])` để giữ dữ liệu khi có lỗi.
+**Checkout form** posts to `POST /checkout` (route `checkout.store`) with: `customer_name`, `customer_email`, `customer_phone`, `shipping_address`, `payment_method` (`cod` or `bank_transfer`), plus `@csrf`.
+Inputs use `old('customer_name', $prefill['customer_name'])` to keep the data after a validation error.
 
-**Trang xác nhận:**
-- Tạm tính, tổng: `$order->subtotal()`, `$order->total()`.
-- Mỗi dòng: `$item->product_name`, `$item->unit_price`, `$item->quantity`, `$item->lineTotal()`.
-- Khi `$order->payment_method === 'bank_transfer'`: hiện `$bankTransfer['bank_name']`, `account_number`, `account_name`, kèm nội dung chuyển khoản là `$order->code`. Thanh toán là giả lập, không có tiền thật.
+**Confirmation page:**
+- Subtotal and total: `$order->subtotal()`, `$order->total()`.
+- Each line: `$item->product_name`, `$item->unit_price`, `$item->quantity`, `$item->lineTotal()`.
+- When `$order->payment_method === 'bank_transfer'`: show `$bankTransfer['bank_name']`, `account_number`, `account_name`, with the transfer note `$order->code`. Payment is simulated; no real money is involved.

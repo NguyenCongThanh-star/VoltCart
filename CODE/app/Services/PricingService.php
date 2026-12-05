@@ -8,7 +8,7 @@ use App\Models\User;
 /**
  * The one place that decides which price a visitor pays.
  *
- * Business rules (see DOCUMENTATION/analysis/PHAN_TICH_NGHIEP_VU.md):
+ * Business rules (see DOCUMENTATION/analysis/BUSINESS_ANALYSIS.md):
  *   R-02  Guests pay the guest price, logged-in members pay the member price.
  *   R-03  The price is always worked out on the server.
  *

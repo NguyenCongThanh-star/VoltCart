@@ -1,107 +1,109 @@
-# Cách thêm một tính năng mới
+# How to add a new feature
 
-Mọi tính năng đều đi theo cùng 5 bước. Ví dụ dưới đây thêm trang **danh sách sản phẩm** (`/products`, mã C-02) vào khu vực Shop.
+Every feature follows the same 5 steps. The example below adds a **customer order history** page (`/account/orders`, code C-17) to the Account area.
 
-Trước khi bắt đầu, xác định tính năng thuộc khu vực nào: **Shop**, **Account** hay **Admin**
-(xem [CODE_MAP.md](CODE_MAP.md)). Mọi file bạn tạo sẽ nằm trong thư mục của khu vực đó.
+Before you start, decide which area the feature belongs to: **Shop**, **Account** or **Admin**
+(see [CODE_MAP.md](CODE_MAP.md)). Every file you create goes in the folder of that area.
 
-## Bước 0 – Tạo nhánh
+## Step 0 – Create a branch
 
 ```bash
 git checkout develop
 git pull
-git checkout -b feature/product-list
+git checkout -b feature/order-history
 ```
 
-## Bước 1 – Thêm đường dẫn
+## Step 1 – Add the address
 
-Mở `CODE/routes/shop.php` và thêm:
+Open `CODE/routes/account.php` and add inside the `auth` group (pages for logged-in members):
 
 ```php
-use App\Http\Controllers\Shop\ProductController;
+use App\Http\Controllers\Account\OrderHistoryController;
 
-Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::get('/account/orders', [OrderHistoryController::class, 'index'])->name('account.orders.index');
 ```
 
-Dòng này nghĩa là: khi có người mở `/products`, hãy gọi hàm `index` của `ProductController`.
+This line means: when someone opens `/account/orders`, call the `index` method of `OrderHistoryController`.
 
-## Bước 2 – Tạo controller
+## Step 2 – Create the controller
 
-Chạy trong thư mục `CODE`:
+Run in the `CODE` folder:
 
 ```bash
-php artisan make:controller Shop/ProductController
+php artisan make:controller Account/OrderHistoryController
 ```
 
-Mở file vừa tạo trong `app/Http/Controllers/Shop/` và viết hàm `index`:
+Open the new file in `app/Http/Controllers/Account/` and write the `index` method:
 
 ```php
-public function index()
+public function index(Request $request)
 {
-    $products = Product::visible()->latest()->paginate(12);
+    $orders = $request->user()->orders()->latest()->paginate(10);
 
-    return view('shop.products.index', ['products' => $products]);
+    return view('account.orders.index', ['orders' => $orders]);
 }
 ```
 
-Controller chỉ làm 3 việc: nhận yêu cầu, lấy dữ liệu, trả về trang.
-Phần tính toán theo quy tắc nghiệp vụ (giá, tồn kho, mã giảm giá) thì gọi service trong `app/Services/`.
+A controller does only 3 things: receive the request, get the data, return a page.
+Calculations that follow business rules (price, stock, coupon) are done by calling a service in `app/Services/`.
 
-## Bước 3 – Tạo trang hiển thị
+## Step 3 – Create the page
 
-Tạo file `CODE/resources/views/shop/products/index.blade.php`:
+Create the file `CODE/resources/views/account/orders/index.blade.php`:
 
 ```blade
-@foreach ($products as $product)
-    <h2>{{ $product->name }}</h2>
-@endforeach
+@forelse ($orders as $order)
+    <p>{{ $order->code }} – {{ $order->status }}</p>
+@empty
+    <p>You have no orders yet.</p>
+@endforelse
 
-{{ $products->links() }}
+{{ $orders->links() }}
 ```
 
-Tên `shop.products.index` ở bước 2 chính là đường dẫn file này, thay dấu `/` bằng dấu chấm.
+The name `account.orders.index` in step 2 is the path of this file, with `/` replaced by dots.
 
-## Bước 4 – Cần bảng mới hoặc cột mới thì tạo migration
+## Step 4 – Need a new table or column? Create a migration
 
-Ví dụ này không cần. Khi cần, **tạo migration mới**, không sửa migration cũ đã đưa lên GitHub:
+This example does not need one. When you need one, **create a new migration**; do not change an old migration that is already on GitHub:
 
 ```bash
 php artisan make:migration add_warranty_months_to_products_table
 ```
 
-Sau đó báo nhóm chạy `php artisan migrate`.
+Then tell the team to run `php artisan migrate`.
 
-## Bước 5 – Kiểm tra rồi mới gửi
+## Step 5 – Check before you send
 
-- [ ] Mở trang trên trình duyệt, thử cả khi chưa đăng nhập và đã đăng nhập
-- [ ] Thử nhập sai, để trống, không có dữ liệu: trang phải hiện thông báo rõ ràng
-- [ ] Thu nhỏ cửa sổ xuống cỡ điện thoại
-- [ ] Thêm test case tương ứng vào `DOCUMENTATION/TEST_CASES.xlsx`
-- [ ] Commit, đẩy nhánh lên và mở pull request vào `develop`
+- [ ] Open the page in the browser, both logged out and logged in
+- [ ] Try wrong input, empty input and no data: the page must show a clear message
+- [ ] Shrink the window to phone size
+- [ ] Add the matching test case to `DOCUMENTATION/TEST_CASES.xlsx`
+- [ ] Commit, push the branch and open a pull request into `develop`
 
 ```bash
 git add .
-git commit -m "Add product list page"
-git push -u origin feature/product-list
+git commit -m "Add customer order history page"
+git push -u origin feature/order-history
 ```
 
-## Ba điều dễ sai
+## Three common mistakes
 
-| Đừng | Hãy |
+| Don't | Do |
 |---|---|
-| Tự tính giá trong controller hoặc view | Gọi `PricingService` |
-| Gõ tay chữ `'admin'`, `'hidden'` | Dùng hằng số: `User::ROLE_ADMIN`, `Product::STATUS_HIDDEN` |
-| Thêm đường dẫn vào `routes/web.php` | Thêm vào file của khu vực: `shop.php`, `account.php`, `admin.php` |
+| Calculate a price in a controller or view | Call `PricingService` |
+| Type `'admin'`, `'hidden'` by hand | Use constants: `User::ROLE_ADMIN`, `Product::STATUS_HIDDEN` |
+| Add an address to `routes/web.php` | Add it to the file of the area: `shop.php`, `account.php`, `admin.php` |
 
-## Lệnh hay dùng
+## Useful commands
 
-Chạy trong thư mục `CODE`:
+Run in the `CODE` folder:
 
-| Lệnh | Tác dụng |
+| Command | Does |
 |---|---|
-| `php artisan serve` | Chạy trang web tại http://127.0.0.1:8000 |
-| `php artisan route:list` | Xem mọi đường dẫn đang có |
-| `php artisan migrate` | Tạo các bảng mới |
-| `php artisan migrate:fresh --seed` | Xóa hết, tạo lại bảng và nạp dữ liệu mẫu |
-| `php artisan make:controller Admin/TênController` | Tạo controller |
-| `php artisan make:model Tên -m` | Tạo model kèm migration |
+| `php artisan serve` | Runs the website at http://127.0.0.1:8000 |
+| `php artisan route:list` | Lists every address |
+| `php artisan migrate` | Creates the new tables |
+| `php artisan migrate:fresh --seed` | Deletes everything, recreates the tables and loads the sample data |
+| `php artisan make:controller Admin/NameController` | Creates a controller |
+| `php artisan make:model Name -m` | Creates a model with its migration |
