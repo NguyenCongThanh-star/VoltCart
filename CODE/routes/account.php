@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Account\LoginController;
+use App\Http\Controllers\Account\OrderController;
+use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Account\RegisterController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,5 +34,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    // profile and order-history routes
+    Route::get('/account/profile', [ProfileController::class, 'edit'])->name('account.profile.edit');
+    Route::put('/account/profile', [ProfileController::class, 'update'])->name('account.profile.update');
+
+    Route::get('/account/orders', [OrderController::class, 'index'])->name('account.orders.index');
+    Route::get('/account/orders/{order}', [OrderController::class, 'show'])->name('account.orders.show');
 });
