@@ -40,10 +40,10 @@ VoltCart/
 | I want to… | Open |
 |---|---|
 | Install and run the website | [DOCUMENTATION/SETUP.md](DOCUMENTATION/SETUP.md) |
-| See the features, actors and business rules | [DOCUMENTATION/analysis/PHAN_TICH_NGHIEP_VU.md](DOCUMENTATION/analysis/PHAN_TICH_NGHIEP_VU.md) (Vietnamese) |
+| See the features, actors and business rules | [DOCUMENTATION/analysis/BUSINESS_ANALYSIS.md](DOCUMENTATION/analysis/BUSINESS_ANALYSIS.md) |
 | See the business diagrams (use case, order flow, ERD…) | [DOCUMENTATION/analysis/diagrams/](DOCUMENTATION/analysis/diagrams/) |
-| Understand what each code folder is for | [DOCUMENTATION/guides/CODE_MAP.md](DOCUMENTATION/guides/CODE_MAP.md) (Vietnamese) |
-| Add a new page or feature | [DOCUMENTATION/guides/HOW_TO_ADD_FEATURE.md](DOCUMENTATION/guides/HOW_TO_ADD_FEATURE.md) (Vietnamese) |
+| Understand what each code folder is for | [DOCUMENTATION/guides/CODE_MAP.md](DOCUMENTATION/guides/CODE_MAP.md) |
+| Add a new page or feature | [DOCUMENTATION/guides/HOW_TO_ADD_FEATURE.md](DOCUMENTATION/guides/HOW_TO_ADD_FEATURE.md) |
 | Know who is in the team and who does what | [DOCUMENTATION/STUDENT_INFO.md](DOCUMENTATION/STUDENT_INFO.md) |
 | Read the checkpoint reports | [DOCUMENTATION/checkpoints/](DOCUMENTATION/checkpoints/) |
 
