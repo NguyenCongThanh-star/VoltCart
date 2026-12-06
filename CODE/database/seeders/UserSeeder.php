@@ -13,8 +13,7 @@ class UserSeeder extends Seeder
     {
         $now = now();
 
-        // Every seeded password satisfies AppServiceProvider::definePasswordRules():
-        // 8-64 chars, upper + lower + number + symbol, and not in NotCommonPassword.
+        // Mat khau theo quy tac cua web (8-64 ky tu, hoa/thuong/so/ky hieu, khong dung tu pho bien)
         $users = [
             [
                 'name' => 'Admin VoltCart',

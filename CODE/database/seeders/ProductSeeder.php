@@ -8,16 +8,13 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductSpecification;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Throwable;
 
 class ProductSeeder extends Seeder
 {
-    /**
-     * Slugs highlighted on the home page (balanced across laptops, smartphones and accessories).
-     *
-     * @var list<string>
-     */
     private const FEATURED_SLUGS = [
         'macbook-air-m3-13-16gb-512gb',
         'asus-rog-strix-g16-i7-rtx4060',
@@ -33,8 +30,17 @@ class ProductSeeder extends Seeder
     {
         $csvPath = base_path('../DATA/sample-data/products.csv');
         if (! is_file($csvPath)) {
-            $this->command?->error('Sample data file not found: ' . $csvPath);
+            $this->command?->error('Khong tim thay file: ' . $csvPath);
             return;
+        }
+
+        // Tu tao link public/storage neu may chua chay php artisan storage:link
+        if (! File::exists(public_path('storage'))) {
+            try {
+                Artisan::call('storage:link');
+            } catch (Throwable $e) {
+                $this->command?->warn('Chua tao duoc storage:link tu dong, vui long chay php artisan storage:link.');
+            }
         }
 
         $categories = Category::all()->keyBy('slug');
@@ -48,7 +54,7 @@ class ProductSeeder extends Seeder
 
         $handle = fopen($csvPath, 'r');
         if ($handle === false) {
-            $this->command?->error('Cannot open sample data file: ' . $csvPath);
+            $this->command?->error('Khong mo duoc file: ' . $csvPath);
             return;
         }
 
@@ -57,7 +63,6 @@ class ProductSeeder extends Seeder
             fclose($handle);
             return;
         }
-        // Strip UTF-8 BOM from first header cell if present.
         $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $header[0]);
 
         $count = 0;
@@ -78,11 +83,9 @@ class ProductSeeder extends Seeder
             }
 
             $category = $categories->get($data['category_slug']);
-            $brandSlug = Str::slug($data['brand']);
-            $brand = $brands->get($brandSlug);
+            $brand = $brands->get(Str::slug($data['brand']));
 
             if (! $category || ! $brand) {
-                $this->command?->warn("Skipped {$data['slug']}: missing category ({$data['category_slug']}) or brand ({$data['brand']}).");
                 continue;
             }
 
@@ -107,29 +110,26 @@ class ProductSeeder extends Seeder
                 ]
             );
 
-            // Copy product image into storage/app/public/products and register primary image row.
             $imageName = $data['image'];
             if ($imageName !== '') {
                 $srcFile = $sourceImgDir . DIRECTORY_SEPARATOR . $imageName;
                 $destFile = $targetImgDir . DIRECTORY_SEPARATOR . $imageName;
                 if (File::exists($srcFile)) {
                     File::copy($srcFile, $destFile);
+                    ProductImage::updateOrCreate(
+                        [
+                            'product_id' => $product->id,
+                            'sort_order' => 0,
+                        ],
+                        [
+                            'path' => 'products/' . $imageName,
+                            'alt_text' => $product->name,
+                            'is_primary' => true,
+                        ]
+                    );
                 }
-
-                ProductImage::updateOrCreate(
-                    [
-                        'product_id' => $product->id,
-                        'sort_order' => 0,
-                    ],
-                    [
-                        'path' => 'products/' . $imageName,
-                        'alt_text' => $product->name,
-                        'is_primary' => true,
-                    ]
-                );
             }
 
-            // Store structured specifications in product_specifications (1NF, unique per product + label).
             $specs = [
                 ['label' => 'Hãng sản xuất', 'value' => $brand->name],
                 ['label' => 'Danh mục', 'value' => $category->name],
@@ -162,7 +162,7 @@ class ProductSeeder extends Seeder
         }
 
         fclose($handle);
-        $this->command?->info("Seeded {$count} products with images and specifications.");
+        $this->command?->info("Seeded {$count} products.");
     }
 
     private function parseSizeGb(string $value): ?int

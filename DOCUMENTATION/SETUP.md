@@ -41,21 +41,16 @@ Start Laragon and click **Start All** so that MySQL is running, then use the Lar
    mysql -u root -e "CREATE DATABASE voltcart CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
    ```
 
-5. Link the public storage folder (used for product images):
-
-   ```bash
-   php artisan storage:link
-   ```
-
-6. Create the tables and load the sample data (3 categories, 16 brands, 40 products with images and specifications, 5 accounts, and coupon `VOLT200K`):
+5. Create the tables and load sample data (this also creates the `public/storage` link automatically if needed):
 
    ```bash
    php artisan migrate:fresh --seed
    ```
 
-   *(Alternatively, import `DATABASE/sample-database-data.sql` directly into the `voltcart` database.)*
+   If images do not show on Windows, run `php artisan storage:link` once in `CODE/`.
+   You can also import `DATABASE/sample-database-data.sql` directly into the `voltcart` database.
 
-7. Start the application and open http://127.0.0.1:8000:
+6. Start the application and open http://127.0.0.1:8000:
 
    ```bash
    php artisan serve
@@ -73,7 +68,7 @@ php artisan migrate:fresh --seed
 
 ## Test accounts
 
-All seeded passwords comply with the site password policy (8–64 characters, upper-case, lower-case, number, symbol, and no common weak words).
+Seeded passwords follow the site password rules (8–64 characters, upper-case, lower-case, number, symbol, and no common weak words).
 
 | Role | Full name | Email | Password |
 |---|---|---|---|
