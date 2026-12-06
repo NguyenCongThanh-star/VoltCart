@@ -1,6 +1,6 @@
-# Demo script — Checkpoint 02 (session 06)
+# Demo script — Checkpoint 02 (Session 06)
 
-About 10 minutes. Everyone speaks about the part they built, because the instructor may ask any member to explain their work.
+Target time: 8–10 minutes. Each member demonstrates their own work.
 Run from `develop` after `php artisan migrate:fresh --seed`, with the browser at desktop size and the developer tools ready for the mobile view.
 
 ## Before the session
@@ -8,8 +8,8 @@ Run from `develop` after `php artisan migrate:fresh --seed`, with the browser at
 - [ ] All branches merged into `develop`; fresh install works on the demo laptop
 - [ ] Laragon started (MySQL running), `php artisan storage:link` done, product images show
 - [ ] Two browser windows: one normal (guest), one private (member / admin)
-- [ ] Accounts ready: admin, one member (passwords in `SETUP.md`)
-- [ ] One product with low stock (for example 2) to show the stock limit
+- [x] Accounts ready: admin (`admin@voltcart.vn`), members (passwords in `DOCUMENTATION/SETUP.md`)
+- [x] One product with low stock (`asus-rog-strix-g16-i9-rtx4070`, stock = 2) to show the stock limit
 - [ ] Rehearsed once from start to end
 
 ## Order of the demo
