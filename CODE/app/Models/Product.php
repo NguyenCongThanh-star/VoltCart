@@ -22,9 +22,9 @@ class Product extends Model
 
     protected $fillable = [
         'category_id',
+        'brand_id',
         'name',
         'slug',
-        'brand',
         'ram_gb',
         'storage_gb',
         'screen_size',
@@ -32,7 +32,6 @@ class Product extends Model
         'member_price',
         'stock',
         'description',
-        'specifications',
         'is_featured',
         'status',
     ];
@@ -52,9 +51,30 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    /**
+     * Lines of the specification table on the product page, in display order.
+     */
+    public function specifications(): HasMany
+    {
+        return $this->hasMany(ProductSpecification::class)->orderBy('sort_order');
+    }
+
     public function images(): HasMany
     {
         return $this->hasMany(ProductImage::class)->orderBy('sort_order');
+    }
+
+    /**
+     * Order lines that contain this product. A product with order lines cannot be deleted.
+     */
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
     }
 
     /**
@@ -69,5 +89,17 @@ class Product extends Model
     public function isInStock(): bool
     {
         return $this->stock > 0;
+    }
+
+    /**
+     * URL of the image shown in lists and in the cart: the primary image,
+     * otherwise the first one, or null if the product has no image.
+     * Load the images first (->with('images')) to avoid one query per product.
+     */
+    public function primaryImageUrl(): ?string
+    {
+        $image = $this->images->firstWhere('is_primary', true) ?? $this->images->first();
+
+        return $image ? asset('storage/'.$image->path) : null;
     }
 }
