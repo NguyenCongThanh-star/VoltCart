@@ -1,0 +1,439 @@
+/* Account area styles (Profile & Order History) using shared variables from app.css */
+
+.account-section {
+    padding: var(--space-6) 0 var(--space-7);
+}
+
+.account-section .account-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: var(--space-5);
+    align-items: start;
+}
+
+.account-section .account-sidebar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-4);
+    box-shadow: var(--shadow);
+}
+
+.account-section .account-user-box {
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border);
+}
+
+.account-section .account-user-name {
+    font-weight: 700;
+    color: var(--text);
+    word-break: break-word;
+}
+
+.account-section .account-user-email {
+    font-size: 13px;
+    color: var(--muted);
+    word-break: break-word;
+}
+
+.account-section .account-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.account-section .account-nav a,
+.account-section .account-nav button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.account-section .account-nav a:hover,
+.account-section .account-nav button:hover {
+    background: var(--brand-pale);
+    color: var(--brand);
+}
+
+.account-section .account-nav a.is-active {
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 700;
+}
+
+.account-section .account-nav .logout-btn {
+    color: var(--danger);
+    margin-top: var(--space-2);
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    padding-top: var(--space-3);
+}
+
+.account-section .account-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-5);
+    box-shadow: var(--shadow);
+}
+
+.account-section .account-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border);
+}
+
+.account-section .account-header h1 {
+    font-size: 22px;
+    color: var(--text);
+}
+
+.account-section .account-subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.account-section .account-alert {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: var(--space-4);
+    font-size: 14px;
+}
+
+.account-section .account-alert--success {
+    background: var(--success-soft);
+    color: var(--success);
+    border: 1px solid rgba(50, 133, 107, 0.25);
+}
+
+.account-section .account-alert--error {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid rgba(184, 58, 58, 0.25);
+}
+
+.account-section .profile-form {
+    display: grid;
+    gap: var(--space-4);
+    max-width: 640px;
+}
+
+.account-section .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.account-section .form-group label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.account-section .form-group input,
+.account-section .form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+}
+
+.account-section .form-group input:focus,
+.account-section .form-group textarea:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+.account-section .form-group .is-invalid {
+    border-color: var(--danger);
+}
+
+.account-section .field-error {
+    font-size: 13px;
+    color: var(--danger);
+}
+
+.account-section .field-hint {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.account-section .btn-primary-account {
+    display: inline-block;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--brand);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.account-section .btn-primary-account:hover {
+    background: var(--brand-hover);
+}
+
+.account-section .btn-outline-account {
+    display: inline-block;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.account-section .btn-outline-account:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+}
+
+.account-section .status-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+
+.account-section .status-filter-link {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text);
+    text-decoration: none;
+    background: var(--surface);
+}
+
+.account-section .status-filter-link:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+}
+
+.account-section .status-filter-link.is-active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+}
+
+.account-section .status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.account-section .status-badge--pending {
+    background: var(--warning-soft);
+    color: #92600A;
+}
+
+.account-section .status-badge--confirmed {
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+.account-section .status-badge--shipping {
+    background: #EDE9FE;
+    color: #5B21B6;
+}
+
+.account-section .status-badge--completed {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.account-section .status-badge--cancelled {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.account-section .orders-table-wrap {
+    overflow-x: auto;
+}
+
+.account-section .orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.account-section .orders-table th,
+.account-section .orders-table td {
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.account-section .orders-table th {
+    background: var(--brand-pale);
+    color: var(--text);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.account-section .orders-table td.text-right,
+.account-section .orders-table th.text-right {
+    text-align: right;
+}
+
+.account-section .order-code {
+    font-weight: 700;
+    color: var(--brand);
+    white-space: nowrap;
+}
+
+.account-section .empty-state {
+    text-align: center;
+    padding: var(--space-6) var(--space-4);
+    color: var(--muted);
+}
+
+.account-section .empty-state p {
+    margin-bottom: var(--space-4);
+}
+
+.account-section .order-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+}
+
+.account-section .order-info-box {
+    background: var(--brand-pale);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-4);
+    font-size: 14px;
+}
+
+.account-section .order-info-box h2 {
+    font-size: 15px;
+    margin-bottom: var(--space-2);
+    color: var(--text);
+}
+
+.account-section .order-info-box p {
+    margin-bottom: 4px;
+    color: var(--text);
+}
+
+.account-section .order-summary {
+    margin-top: var(--space-4);
+    margin-left: auto;
+    max-width: 340px;
+    font-size: 14px;
+}
+
+.account-section .order-summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+}
+
+.account-section .order-summary-row--total {
+    border-top: 2px solid var(--border);
+    margin-top: 6px;
+    padding-top: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--brand);
+}
+
+/* Style Laravel default pagination cleanly without Tailwind */
+.account-section .account-pagination {
+    margin-top: var(--space-4);
+}
+
+.account-section .account-pagination nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: 14px;
+}
+
+.account-section .account-pagination svg {
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+}
+
+.account-section .account-pagination a,
+.account-section .account-pagination span {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+}
+
+.account-section .account-pagination a {
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: var(--surface);
+}
+
+.account-section .account-pagination a:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+}
+
+@media (max-width: 768px) {
+    .account-section .account-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .account-section .account-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    .account-section .account-nav a,
+    .account-section .account-nav button {
+        width: auto;
+    }
+
+    .account-section .account-nav .logout-btn {
+        margin-top: 0;
+        border-top: 0;
+        padding-top: 10px;
+    }
+
+    .account-section .order-meta-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .account-section .account-card {
+        padding: var(--space-4);
+    }
+}
