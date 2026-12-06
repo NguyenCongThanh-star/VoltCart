@@ -15,8 +15,8 @@ Team WEB_2627302_10 · VoltCart · Status on 06/12/2026
 |---|---|---|
 | Project set-up | Laravel in `CODE/`, code split into Shop / Account / Admin areas, setup guide and code map | Thành |
 | Database | Migrations for users, categories, brands, products, product images, product specifications, coupons, carts, cart items, orders, order items | Thành |
-| Sample data & seeders | 40 products in `DATA/sample-data/products.csv` with 40 product images; 5 seeders (`UserSeeder`, `CategorySeeder`, `BrandSeeder`, `ProductSeeder`, `CouponSeeder`) loading 3 categories (`smartphones`, `laptops`, `accessories`), 16 brands, 40 products, 40 image rows, 212 specification rows, 5 accounts with valid passwords, and coupon `VOLT200K`; exported `DATABASE/sample-database-data.sql` and updated `DOCUMENTATION/SETUP.md` | Hòa |
-| QA & test cases | Created `DOCUMENTATION/TEST_CASES.xlsx` with 10 required columns and 36 test cases covering DB/seeders, product browsing, search/filter, auth, cart/coupon/checkout and admin CRUD; verified `php artisan migrate:fresh --seed`, price rule (R-01), password policy and SQL dump | Hòa |
+| Sample data & seeders | 40 products in `DATA/sample-data/products.csv` with product photos; 5 seeders (`UserSeeder`, `CategorySeeder`, `BrandSeeder`, `ProductSeeder`, `CouponSeeder`) for 3 categories (`smartphones`, `laptops`, `accessories`), 16 brands, 40 products, 212 specs, 5 accounts and coupon `VOLT200K`; exported `DATABASE/sample-database-data.sql` and updated `DOCUMENTATION/SETUP.md` | Hòa |
+| QA & test cases | Created `DOCUMENTATION/TEST_CASES.xlsx` (10 required columns) covering DB/seeders, browsing, search/filter, auth, cart/coupon/checkout and admin CRUD; tested `php artisan migrate:fresh --seed`, price rule (R-01), password rules and SQL import | Hòa |
 | Accounts | Register, login, logout; password rules; locked accounts; limit on wrong passwords; admin-only middleware | Thành |
 | Pricing | Guest and member prices from one service (`PricingService`), used by the list, cart and checkout | Thành |
 | Product browsing | Search by name and brand, filter by category, brand, RAM and price, sort, paging, product detail (backend) | Thành |
@@ -27,7 +27,7 @@ Team WEB_2627302_10 · VoltCart · Status on 06/12/2026
 
 The backend was tested with feature tests on a separate test database: account rules, password rules,
 cart limits, coupon rules, guest and member checkout, order code sequence, stock on cancel, product search and filters.
-The sample data and seeders were also verified locally on MySQL 8.4 via `php artisan migrate:fresh --seed`, password rule checks, and SQL dump export.
+We also tested the seeders locally on MySQL 8.4 with `php artisan migrate:fresh --seed`, password checks and SQL import.
 
 ## 2. Current problems
 

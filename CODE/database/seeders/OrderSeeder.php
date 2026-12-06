@@ -26,8 +26,7 @@ class OrderSeeder extends Seeder
             return;
         }
 
-        // 15 sample orders spread across the last 30 days, covering all 5 statuses
-        // so order history, admin dashboard and date-range revenue reports have real data.
+        // 15 don hang mau rai trong 30 ngay gan day, du 5 trang thai de test lich su don va bao cao
         $samples = [
             [
                 'days_ago' => 28,
@@ -205,7 +204,7 @@ class OrderSeeder extends Seeder
             ],
         ];
 
-        // Keep re-running db:seed on a later day idempotent without creating duplicate sample orders.
+        // Neu da co don hang roi thi bo qua de chay lai db:seed khong bi trung
         if (Order::exists()) {
             $this->command?->info('Orders already exist, skipping OrderSeeder.');
             return;
@@ -222,7 +221,6 @@ class OrderSeeder extends Seeder
                 continue;
             }
 
-            // Build line items first so we can verify coupon eligibility against subtotal.
             $lines = [];
             $subtotal = 0;
             foreach ($sample['items'] as $entry) {
@@ -270,7 +268,6 @@ class OrderSeeder extends Seeder
                 ]
             );
 
-            // Preserve spread dates across the last 30 days for reports and history sorting.
             $order->timestamps = false;
             $order->created_at = $placedAt;
             $order->updated_at = $placedAt;

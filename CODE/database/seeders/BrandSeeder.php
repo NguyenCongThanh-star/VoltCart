@@ -29,7 +29,7 @@ class BrandSeeder extends Seeder
             'UGREEN',
         ];
 
-        // Pick up any brand added to products.csv so ProductSeeder never misses a foreign key.
+        // Doc them hang tu products.csv neu co hang moi
         $csvPath = base_path('../DATA/sample-data/products.csv');
         if (is_file($csvPath)) {
             $handle = fopen($csvPath, 'r');
