@@ -2,41 +2,39 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class CategorySeeder extends Seeder
 {
     public function run(): void
     {
-        $now = now();
-
         $categories = [
             [
                 'name' => 'Điện thoại',
-                'slug' => 'dien-thoai',
-                'description' => 'Các dòng smartphone chính hãng từ Apple, Samsung, Xiaomi, OPPO, vivo, realme.',
-                'created_at' => $now,
-                'updated_at' => $now,
+                'slug' => 'smartphones',
+                'description' => 'Các dòng smartphone chính hãng từ Apple, Samsung, Xiaomi, OPPO, realme.',
+                'sort_order' => 1,
+                'is_active' => true,
             ],
             [
                 'name' => 'Laptop',
-                'slug' => 'laptop',
+                'slug' => 'laptops',
                 'description' => 'Laptop văn phòng, học tập, lập trình và gaming chính hãng.',
-                'created_at' => $now,
-                'updated_at' => $now,
+                'sort_order' => 2,
+                'is_active' => true,
             ],
             [
                 'name' => 'Phụ kiện',
-                'slug' => 'phu-kien',
-                'description' => 'Tai nghe, chuột, bàn phím cơ, sạc nhanh và ổ cứng di động.',
-                'created_at' => $now,
-                'updated_at' => $now,
+                'slug' => 'accessories',
+                'description' => 'Tai nghe, chuột, bàn phím cơ, sạc nhanh, hub chuyển đổi và ổ cứng di động.',
+                'sort_order' => 3,
+                'is_active' => true,
             ],
         ];
 
         foreach ($categories as $category) {
-            DB::table('categories')->updateOrInsert(
+            Category::updateOrCreate(
                 ['slug' => $category['slug']],
                 $category
             );
