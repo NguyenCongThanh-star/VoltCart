@@ -73,7 +73,7 @@ php artisan migrate:fresh --seed
 
 ## Test accounts
 
-All seeded passwords comply with the site password policy (8–64 characters, upper-case, lower-case, number, symbol, and no common weak words).
+Seeded passwords follow the site password rules (8–64 characters, upper-case, lower-case, number, symbol, and no common weak words).
 
 | Role | Full name | Email | Password |
 |---|---|---|---|

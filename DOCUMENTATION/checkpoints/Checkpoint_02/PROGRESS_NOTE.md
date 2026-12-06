@@ -44,7 +44,7 @@ The sample data and seeders were also verified locally on MySQL 8.4 via `php art
 - Merge `feature/cart-checkout` and `feature/sample-data-seeders` into `develop` so all members share the updated schema and seeders (Thành, Hòa).
 - Login, register, cart (AJAX), checkout and confirmation views (Mẫn).
 - Admin layout, category and product management, order list and status update (Khôi).
-- Run remaining UI test cases in `TEST_CASES.xlsx` once views are connected, then rehearse the demo (Hòa, cả nhóm).
+- Run remaining UI test cases in `TEST_CASES.xlsx` once views are connected, then rehearse the demo (Hòa, everyone).
 
 ### Week 7
 - Member profile (`C-08`), order history (`C-17`), `OrderSeeder` (sample orders across 30 days), admin dashboard (`Q-02`) and revenue report (`Q-11`) (Hòa).

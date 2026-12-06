@@ -48,15 +48,20 @@ class UpdateProfileRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $name = $this->input('name');
+        $email = $this->input('email');
+        $phone = $this->input('phone');
+        $address = $this->input('address');
+
         $this->merge([
-            'name' => trim((string) $this->input('name')),
-            'email' => strtolower(trim((string) $this->input('email'))),
-            'phone' => $this->filled('phone')
-                ? preg_replace('/\s+/', '', (string) $this->input('phone'))
-                : null,
-            'address' => $this->filled('address')
-                ? trim((string) $this->input('address'))
-                : null,
+            'name' => is_string($name) ? trim($name) : $name,
+            'email' => is_string($email) ? strtolower(trim($email)) : $email,
+            'phone' => is_string($phone) && trim($phone) !== ''
+                ? preg_replace('/\s+/', '', $phone)
+                : (is_string($phone) ? null : $phone),
+            'address' => is_string($address) && trim($address) !== ''
+                ? trim($address)
+                : (is_string($address) ? null : $address),
         ]);
     }
 }

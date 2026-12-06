@@ -114,22 +114,23 @@ class ProductSeeder extends Seeder
                 $destFile = $targetImgDir . DIRECTORY_SEPARATOR . $imageName;
                 if (File::exists($srcFile)) {
                     File::copy($srcFile, $destFile);
+                    ProductImage::updateOrCreate(
+                        [
+                            'product_id' => $product->id,
+                            'sort_order' => 0,
+                        ],
+                        [
+                            'path' => 'products/' . $imageName,
+                            'alt_text' => $product->name,
+                            'is_primary' => true,
+                        ]
+                    );
+                } else {
+                    $this->command?->warn("Image file missing for {$data['slug']}: {$srcFile}");
                 }
-
-                ProductImage::updateOrCreate(
-                    [
-                        'product_id' => $product->id,
-                        'sort_order' => 0,
-                    ],
-                    [
-                        'path' => 'products/' . $imageName,
-                        'alt_text' => $product->name,
-                        'is_primary' => true,
-                    ]
-                );
             }
 
-            // Store structured specifications in product_specifications (1NF, unique per product + label).
+            // Save non-empty product specs.
             $specs = [
                 ['label' => 'Hãng sản xuất', 'value' => $brand->name],
                 ['label' => 'Danh mục', 'value' => $category->name],

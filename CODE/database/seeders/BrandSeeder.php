@@ -29,12 +29,15 @@ class BrandSeeder extends Seeder
             'UGREEN',
         ];
 
-        // Also pick up any brand added later to products.csv so ProductSeeder never misses a foreign key.
+        // Pick up any brand added to products.csv so ProductSeeder never misses a foreign key.
         $csvPath = base_path('../DATA/sample-data/products.csv');
         if (is_file($csvPath)) {
             $handle = fopen($csvPath, 'r');
             if ($handle !== false) {
                 $header = fgetcsv($handle);
+                if (is_array($header) && isset($header[0])) {
+                    $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $header[0]);
+                }
                 $brandIdx = is_array($header) ? array_search('brand', $header, true) : false;
                 if ($brandIdx !== false) {
                     while (($row = fgetcsv($handle)) !== false) {

@@ -193,8 +193,8 @@ class OrderSeeder extends Seeder
                 ],
             ],
             [
-                'days_ago' => 0,
-                'seq' => 1,
+                'days_ago' => 1,
+                'seq' => 2,
                 'user_email' => 'congthanhthcs@gmail.com',
                 'payment' => Order::PAYMENT_BANK_TRANSFER,
                 'status' => Order::STATUS_CONFIRMED,
@@ -205,10 +205,16 @@ class OrderSeeder extends Seeder
             ],
         ];
 
+        // Keep re-running db:seed on a later day idempotent without creating duplicate sample orders.
+        if (Order::exists()) {
+            $this->command?->info('Orders already exist, skipping OrderSeeder.');
+            return;
+        }
+
         $seeded = 0;
 
         foreach ($samples as $sample) {
-            $placedAt = Carbon::now()->subDays($sample['days_ago'])->setTime(10 + ($seeded % 9), 15);
+            $placedAt = Carbon::now()->subDays($sample['days_ago'])->setTime(9 + ($seeded % 8), 15);
             $code = sprintf('VC-%s-%04d', $placedAt->format('Ymd'), $sample['seq']);
 
             $user = $sample['user_email'] ? $users->get($sample['user_email']) : null;

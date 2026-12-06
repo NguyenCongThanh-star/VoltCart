@@ -2,8 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\User;
+use App\Services\OrderService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -11,15 +16,79 @@ class AccountProfileAndOrdersTest extends TestCase
 {
     use DatabaseTransactions;
 
+    private function createMember(string $email, string $name = 'Test Member'): User
+    {
+        return User::create([
+            'name' => $name,
+            'email' => $email,
+            'password' => 'Tst#Member2026!',
+            'phone' => '0901112223',
+            'address' => '100 Đường Test, Quận 1, TP.HCM',
+        ]);
+    }
+
+    private function createSampleProduct(): Product
+    {
+        $category = Category::firstOrCreate(
+            ['slug' => 'test-laptops'],
+            ['name' => 'Test Laptops', 'sort_order' => 99, 'is_active' => true]
+        );
+        $brand = Brand::firstOrCreate(
+            ['slug' => 'test-brand'],
+            ['name' => 'Test Brand']
+        );
+
+        return Product::create([
+            'category_id' => $category->id,
+            'brand_id' => $brand->id,
+            'name' => 'Test Laptop 16GB',
+            'slug' => 'test-laptop-' . uniqid(),
+            'ram_gb' => 16,
+            'storage_gb' => 512,
+            'guest_price' => 20000000,
+            'member_price' => 19000000,
+            'stock' => 10,
+            'status' => Product::STATUS_ACTIVE,
+        ]);
+    }
+
+    private function createOrder(?User $user, Product $product, string $code, string $status): Order
+    {
+        $order = Order::create([
+            'code' => $code,
+            'user_id' => $user?->id,
+            'coupon_id' => null,
+            'customer_name' => $user ? $user->name : 'Guest Buyer',
+            'customer_email' => $user ? $user->email : 'guest@example.com',
+            'customer_phone' => '0909998887',
+            'shipping_address' => '50 Lê Lợi, Quận 1, TP.HCM',
+            'payment_method' => Order::PAYMENT_COD,
+            'discount' => 0,
+            'shipping_fee' => OrderService::SHIPPING_FEE,
+            'status' => $status,
+        ]);
+
+        OrderItem::create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'unit_price' => $user ? $product->member_price : $product->guest_price,
+            'quantity' => 1,
+        ]);
+
+        return $order;
+    }
+
     public function test_guest_is_redirected_from_profile_and_orders(): void
     {
         $this->get('/account/profile')->assertRedirect('/login');
+        $this->put('/account/profile', ['name' => 'Guest'])->assertRedirect('/login');
         $this->get('/account/orders')->assertRedirect('/login');
     }
 
     public function test_member_can_view_and_update_profile(): void
     {
-        $user = User::where('email', 'bitmap1701@gmail.com')->firstOrFail();
+        $user = $this->createMember('qa.profile.one@example.com', 'Member One');
 
         $this->actingAs($user)
             ->get('/account/profile')
@@ -28,8 +97,8 @@ class AccountProfileAndOrdersTest extends TestCase
 
         $this->actingAs($user)
             ->put('/account/profile', [
-                'name' => 'Huỳnh Nhật Hòa Updated',
-                'email' => 'bitmap1701@gmail.com',
+                'name' => 'Member One Updated',
+                'email' => 'qa.profile.renamed@example.com',
                 'phone' => '0917 751 107',
                 'address' => '123 Nguyễn Văn Cừ, Quận 5, TP.HCM',
             ])
@@ -37,52 +106,64 @@ class AccountProfileAndOrdersTest extends TestCase
             ->assertSessionHas('status');
 
         $user->refresh();
-        $this->assertSame('Huỳnh Nhật Hòa Updated', $user->name);
+        $this->assertSame('Member One Updated', $user->name);
+        $this->assertSame('qa.profile.renamed@example.com', $user->email);
         $this->assertSame('0917751107', $user->phone);
         $this->assertSame('123 Nguyễn Văn Cừ, Quận 5, TP.HCM', $user->address);
     }
 
     public function test_profile_update_validates_duplicate_email_and_bad_phone(): void
     {
-        $user = User::where('email', 'bitmap1701@gmail.com')->firstOrFail();
+        $userA = $this->createMember('qa.dup.a@example.com', 'User A');
+        $this->createMember('qa.dup.b@example.com', 'User B');
 
-        $this->actingAs($user)
+        $this->actingAs($userA)
             ->put('/account/profile', [
-                'name' => 'Huỳnh Nhật Hòa',
-                'email' => 'congthanhthcs@gmail.com',
+                'name' => 'User A',
+                'email' => 'qa.dup.b@example.com',
                 'phone' => '12345',
             ])
             ->assertSessionHasErrors(['email', 'phone']);
     }
 
-    public function test_member_sees_only_own_orders_and_cannot_view_others(): void
+    public function test_member_sees_only_own_orders_supports_status_filter_and_blocks_others(): void
     {
-        $hoa = User::where('email', 'bitmap1701@gmail.com')->firstOrFail();
-        $thanh = User::where('email', 'congthanhthcs@gmail.com')->firstOrFail();
+        $memberA = $this->createMember('qa.order.a@example.com', 'Buyer A');
+        $memberB = $this->createMember('qa.order.b@example.com', 'Buyer B');
+        $product = $this->createSampleProduct();
 
-        $ownOrder = Order::where('user_id', $hoa->id)->firstOrFail();
-        $otherOrder = Order::where('user_id', $thanh->id)->firstOrFail();
-        $guestOrder = Order::whereNull('user_id')->firstOrFail();
+        $ownCompleted = $this->createOrder($memberA, $product, 'VC-20990101-0001', Order::STATUS_COMPLETED);
+        $ownPending = $this->createOrder($memberA, $product, 'VC-20990101-0002', Order::STATUS_PENDING);
+        $otherOrder = $this->createOrder($memberB, $product, 'VC-20990101-0003', Order::STATUS_COMPLETED);
+        $guestOrder = $this->createOrder(null, $product, 'VC-20990101-0004', Order::STATUS_PENDING);
 
-        // Order list displays own order and excludes other members' orders (R-25).
-        $this->actingAs($hoa)
+        // Order list displays own orders and excludes other members' and guest orders (R-25).
+        $this->actingAs($memberA)
             ->get('/account/orders')
             ->assertOk()
-            ->assertSee($ownOrder->code)
+            ->assertSee($ownCompleted->code)
+            ->assertSee($ownPending->code)
             ->assertDontSee($otherOrder->code)
             ->assertDontSee($guestOrder->code);
 
-        // Order detail works for own order, returns 403 for other member or guest order.
-        $this->actingAs($hoa)
-            ->get('/account/orders/' . $ownOrder->id)
+        // Status filter returns only matching status.
+        $this->actingAs($memberA)
+            ->get('/account/orders?status=completed')
             ->assertOk()
-            ->assertSee($ownOrder->code);
+            ->assertSee($ownCompleted->code)
+            ->assertDontSee($ownPending->code);
 
-        $this->actingAs($hoa)
+        // Detail page works for own order, returns 403 for other member or guest order.
+        $this->actingAs($memberA)
+            ->get('/account/orders/' . $ownCompleted->id)
+            ->assertOk()
+            ->assertSee($ownCompleted->code);
+
+        $this->actingAs($memberA)
             ->get('/account/orders/' . $otherOrder->id)
             ->assertForbidden();
 
-        $this->actingAs($hoa)
+        $this->actingAs($memberA)
             ->get('/account/orders/' . $guestOrder->id)
             ->assertForbidden();
     }

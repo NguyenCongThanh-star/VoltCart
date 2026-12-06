@@ -43,11 +43,11 @@ class OrderController extends Controller
     public function show(Request $request, Order $order): View
     {
         // R-25: block access to another member's order or a guest order.
-        if ($order->user_id !== $request->user()->id) {
+        if ($order->user_id === null || (int) $order->user_id !== (int) $request->user()->id) {
             abort(403, 'Bạn không có quyền xem đơn hàng này.');
         }
 
-        $order->load(['items.product.images', 'coupon']);
+        $order->load(['items.product', 'coupon']);
 
         return view('account.orders.show', [
             'order' => $order,

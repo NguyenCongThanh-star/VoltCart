@@ -82,7 +82,7 @@
                             @foreach ($order->items as $item)
                                 <tr>
                                     <td>
-                                        @if ($item->product)
+                                        @if ($item->product && $item->product->status === \App\Models\Product::STATUS_ACTIVE)
                                             <a href="{{ route('products.show', $item->product->slug) }}">
                                                 {{ $item->product_name }}
                                             </a>
@@ -106,7 +106,7 @@
                     </div>
                     <div class="order-summary-row">
                         <span>Giảm giá @if ($order->coupon)({{ $order->coupon->code }})@endif</span>
-                        <span>-{{ number_format($order->discount, 0, ',', '.') }} ₫</span>
+                        <span>{{ $order->discount > 0 ? '-' : '' }}{{ number_format($order->discount, 0, ',', '.') }} ₫</span>
                     </div>
                     <div class="order-summary-row">
                         <span>Phí giao hàng</span>
