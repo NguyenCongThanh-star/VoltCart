@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Requests\Account\LoginRequest;
 use App\Services\CartService;
 use Illuminate\Http\RedirectResponse;
@@ -54,7 +55,7 @@ class LoginController extends Controller
             Auth::logout();
 
             throw ValidationException::withMessages([
-                'email' => 'Your account is locked. Please contact the store.',
+                'email' => EnsureAccountIsActive::MESSAGE,
             ]);
         }
 
