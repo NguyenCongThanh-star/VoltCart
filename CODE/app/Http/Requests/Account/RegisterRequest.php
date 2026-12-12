@@ -54,10 +54,19 @@ class RegisterRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        // Only strings are tidied; anything else (e.g. an array) is left for the rules to refuse.
+        $name = $this->input('name');
+        $email = $this->input('email');
+        $phone = $this->input('phone');
+
         $this->merge([
-            'name' => trim((string) $this->input('name')),
-            'email' => strtolower(trim((string) $this->input('email'))),
-            'phone' => $this->filled('phone') ? preg_replace('/\s+/', '', (string) $this->input('phone')) : null,
+            'name' => is_string($name) ? trim($name) : $name,
+            'email' => is_string($email) ? strtolower(trim($email)) : $email,
+            'phone' => match (true) {
+                ! is_string($phone) => $phone,
+                trim($phone) === '' => null,
+                default => preg_replace('/\s+/', '', $phone),
+            },
         ]);
     }
 }

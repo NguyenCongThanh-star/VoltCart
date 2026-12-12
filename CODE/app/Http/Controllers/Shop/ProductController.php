@@ -128,7 +128,7 @@ class ProductController extends Controller
     private function filtersFrom(Request $request): array
     {
         return array_filter([
-            'q' => trim((string) $request->query('q', '')),
+            'q' => is_string($q = $request->query('q')) ? trim($q) : '', // ?q[]= is refused by the rules
             'category' => array_values(array_filter((array) $request->query('category', []), 'is_string')),
             'brand' => array_values(array_filter((array) $request->query('brand', []), 'is_string')),
             'ram' => array_values(array_map('intval', array_filter((array) $request->query('ram', []), 'is_numeric'))),

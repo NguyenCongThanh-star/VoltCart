@@ -30,6 +30,8 @@ class CheckoutRequest extends FormRequest
             'customer_phone' => ['required', 'regex:/^0[0-9]{9}$/'],
             'shipping_address' => ['required', 'string', 'max:255'],
             'payment_method' => ['required', Rule::in([Order::PAYMENT_COD, Order::PAYMENT_BANK_TRANSFER])],
+            // Hidden field: the cart.total shown on the page, so a price change is never charged unseen.
+            'expected_total' => ['required', 'integer', 'min:0'],
         ];
     }
 
@@ -46,11 +48,17 @@ class CheckoutRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        // Only strings are tidied; anything else (e.g. an array) is left for the rules to refuse.
+        $name = $this->input('customer_name');
+        $email = $this->input('customer_email');
+        $phone = $this->input('customer_phone');
+        $address = $this->input('shipping_address');
+
         $this->merge([
-            'customer_name' => trim((string) $this->input('customer_name')),
-            'customer_email' => strtolower(trim((string) $this->input('customer_email'))),
-            'customer_phone' => preg_replace('/\s+/', '', (string) $this->input('customer_phone')),
-            'shipping_address' => trim((string) $this->input('shipping_address')),
+            'customer_name' => is_string($name) ? trim($name) : $name,
+            'customer_email' => is_string($email) ? strtolower(trim($email)) : $email,
+            'customer_phone' => is_string($phone) ? preg_replace('/\s+/', '', $phone) : $phone,
+            'shipping_address' => is_string($address) ? trim($address) : $address,
         ]);
     }
 

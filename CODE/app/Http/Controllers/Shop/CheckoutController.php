@@ -59,13 +59,20 @@ class CheckoutController extends Controller
         $cart = $this->carts->find($user, $request->session()->getId());
 
         try {
-            $order = $this->orders->place($cart, $request->customer(), $request->validated('payment_method'), $user);
+            $order = $this->orders->place(
+                $cart,
+                $request->customer(),
+                $request->validated('payment_method'),
+                $user,
+                (int) $request->validated('expected_total'),
+            );
         } catch (BusinessRuleException $e) {
             // R-07: back to the cart and say what is wrong; no order was created.
             return redirect()->route('cart.index')->with('error', $e->getMessage());
         }
 
-        $request->session()->put(self::PLACED_ORDER, $order->id);
+        // Flashed, not kept: the next person on a shared computer must not see this buyer's details.
+        $request->session()->flash(self::PLACED_ORDER, $order->id);
 
         return redirect()->route('checkout.confirmation');
     }

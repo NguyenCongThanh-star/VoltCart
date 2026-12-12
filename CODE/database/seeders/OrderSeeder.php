@@ -31,7 +31,7 @@ class OrderSeeder extends Seeder
             [
                 'days_ago' => 28,
                 'seq' => 1,
-                'user_email' => 'bitmap1701@gmail.com',
+                'user_email' => 'hoa.member@example.com',
                 'payment' => Order::PAYMENT_BANK_TRANSFER,
                 'status' => Order::STATUS_COMPLETED,
                 'use_coupon' => true,
@@ -44,7 +44,7 @@ class OrderSeeder extends Seeder
                 'days_ago' => 25,
                 'seq' => 1,
                 'user_email' => null,
-                'guest' => ['name' => 'Trần Quốc Bảo', 'email' => 'bao.tran@gmail.com', 'phone' => '0909123456', 'address' => '125 Lê Lợi, Quận 1, TP.HCM'],
+                'guest' => ['name' => 'Trần Quốc Bảo', 'email' => 'bao.tran@example.com', 'phone' => '0909123456', 'address' => '125 Lê Lợi, Quận 1, TP.HCM'],
                 'payment' => Order::PAYMENT_COD,
                 'status' => Order::STATUS_COMPLETED,
                 'use_coupon' => true,
@@ -55,7 +55,7 @@ class OrderSeeder extends Seeder
             [
                 'days_ago' => 22,
                 'seq' => 1,
-                'user_email' => 'congthanhthcs@gmail.com',
+                'user_email' => 'thanh.member@example.com',
                 'payment' => Order::PAYMENT_BANK_TRANSFER,
                 'status' => Order::STATUS_COMPLETED,
                 'use_coupon' => true,
@@ -67,7 +67,7 @@ class OrderSeeder extends Seeder
             [
                 'days_ago' => 20,
                 'seq' => 1,
-                'user_email' => 'nam.le@gmail.com',
+                'user_email' => 'nam.le@example.com',
                 'payment' => Order::PAYMENT_COD,
                 'status' => Order::STATUS_CANCELLED,
                 'use_coupon' => false,
@@ -78,7 +78,7 @@ class OrderSeeder extends Seeder
             [
                 'days_ago' => 18,
                 'seq' => 1,
-                'user_email' => 'huy.pham@gmail.com',
+                'user_email' => 'huy.pham@example.com',
                 'payment' => Order::PAYMENT_BANK_TRANSFER,
                 'status' => Order::STATUS_COMPLETED,
                 'use_coupon' => true,
@@ -90,7 +90,7 @@ class OrderSeeder extends Seeder
             [
                 'days_ago' => 15,
                 'seq' => 1,
-                'user_email' => 'bitmap1701@gmail.com',
+                'user_email' => 'hoa.member@example.com',
                 'payment' => Order::PAYMENT_COD,
                 'status' => Order::STATUS_COMPLETED,
                 'use_coupon' => false,
@@ -103,7 +103,7 @@ class OrderSeeder extends Seeder
                 'days_ago' => 13,
                 'seq' => 1,
                 'user_email' => null,
-                'guest' => ['name' => 'Nguyễn Thị Mai', 'email' => 'mai.nguyen@gmail.com', 'phone' => '0912345678', 'address' => '72 Nguyễn Thị Minh Khai, Quận 3, TP.HCM'],
+                'guest' => ['name' => 'Nguyễn Thị Mai', 'email' => 'mai.nguyen@example.com', 'phone' => '0912345678', 'address' => '72 Nguyễn Thị Minh Khai, Quận 3, TP.HCM'],
                 'payment' => Order::PAYMENT_COD,
                 'status' => Order::STATUS_COMPLETED,
                 'use_coupon' => true,
@@ -114,7 +114,7 @@ class OrderSeeder extends Seeder
             [
                 'days_ago' => 10,
                 'seq' => 1,
-                'user_email' => 'nam.le@gmail.com',
+                'user_email' => 'nam.le@example.com',
                 'payment' => Order::PAYMENT_BANK_TRANSFER,
                 'status' => Order::STATUS_COMPLETED,
                 'use_coupon' => true,
@@ -126,7 +126,7 @@ class OrderSeeder extends Seeder
             [
                 'days_ago' => 8,
                 'seq' => 1,
-                'user_email' => 'congthanhthcs@gmail.com',
+                'user_email' => 'thanh.member@example.com',
                 'payment' => Order::PAYMENT_COD,
                 'status' => Order::STATUS_COMPLETED,
                 'use_coupon' => true,
@@ -137,7 +137,7 @@ class OrderSeeder extends Seeder
             [
                 'days_ago' => 6,
                 'seq' => 1,
-                'user_email' => 'huy.pham@gmail.com',
+                'user_email' => 'huy.pham@example.com',
                 'payment' => Order::PAYMENT_BANK_TRANSFER,
                 'status' => Order::STATUS_SHIPPING,
                 'use_coupon' => true,
@@ -148,7 +148,7 @@ class OrderSeeder extends Seeder
             [
                 'days_ago' => 4,
                 'seq' => 1,
-                'user_email' => 'bitmap1701@gmail.com',
+                'user_email' => 'hoa.member@example.com',
                 'payment' => Order::PAYMENT_BANK_TRANSFER,
                 'status' => Order::STATUS_SHIPPING,
                 'use_coupon' => true,
@@ -160,7 +160,7 @@ class OrderSeeder extends Seeder
             [
                 'days_ago' => 3,
                 'seq' => 1,
-                'user_email' => 'nam.le@gmail.com',
+                'user_email' => 'nam.le@example.com',
                 'payment' => Order::PAYMENT_COD,
                 'status' => Order::STATUS_CONFIRMED,
                 'use_coupon' => true,
@@ -172,7 +172,7 @@ class OrderSeeder extends Seeder
                 'days_ago' => 2,
                 'seq' => 1,
                 'user_email' => null,
-                'guest' => ['name' => 'Võ Minh Trí', 'email' => 'tri.vo@gmail.com', 'phone' => '0987654321', 'address' => '15 Võ Văn Ngân, Thủ Đức, TP.HCM'],
+                'guest' => ['name' => 'Võ Minh Trí', 'email' => 'tri.vo@example.com', 'phone' => '0987654321', 'address' => '15 Võ Văn Ngân, Thủ Đức, TP.HCM'],
                 'payment' => Order::PAYMENT_COD,
                 'status' => Order::STATUS_CANCELLED,
                 'use_coupon' => false,
@@ -183,7 +183,7 @@ class OrderSeeder extends Seeder
             [
                 'days_ago' => 1,
                 'seq' => 1,
-                'user_email' => 'bitmap1701@gmail.com',
+                'user_email' => 'hoa.member@example.com',
                 'payment' => Order::PAYMENT_COD,
                 'status' => Order::STATUS_PENDING,
                 'use_coupon' => true,
@@ -194,7 +194,7 @@ class OrderSeeder extends Seeder
             [
                 'days_ago' => 1,
                 'seq' => 2,
-                'user_email' => 'congthanhthcs@gmail.com',
+                'user_email' => 'thanh.member@example.com',
                 'payment' => Order::PAYMENT_BANK_TRANSFER,
                 'status' => Order::STATUS_CONFIRMED,
                 'use_coupon' => true,
@@ -285,6 +285,12 @@ class OrderSeeder extends Seeder
                         'quantity' => $line['quantity'],
                     ]
                 );
+
+                // R-08: an order that is not cancelled holds its stock, as OrderService::place() does,
+                // so cancelling it later (R-09) gives back only what was taken.
+                if ($sample['status'] !== Order::STATUS_CANCELLED) {
+                    Product::whereKey($line['product_id'])->decrement('stock', $line['quantity']);
+                }
             }
 
             $seeded++;

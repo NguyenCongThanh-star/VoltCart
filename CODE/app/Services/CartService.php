@@ -229,7 +229,7 @@ class CartService
         $hasProblem = false;
 
         if ($cart) {
-            $cart->load(['items' => fn ($q) => $q->orderBy('id'), 'items.product.images', 'coupon']);
+            $cart->load(['items' => fn ($q) => $q->orderBy('id'), 'items.product.images', 'items.product.category', 'coupon']);
 
             foreach ($cart->items as $item) {
                 $product = $item->product;
@@ -322,7 +322,7 @@ class CartService
     {
         $product = Product::find($productId);
 
-        if (! $product || $product->status !== Product::STATUS_ACTIVE) {
+        if (! $product || ! $product->isVisible()) {
             throw new BusinessRuleException('PRODUCT_UNAVAILABLE', 'This product is no longer available.', 'product_id');
         }
 
@@ -350,7 +350,7 @@ class CartService
         $product = $item->product;
 
         return match (true) {
-            $product->status !== Product::STATUS_ACTIVE => self::PROBLEM_UNAVAILABLE,
+            ! $product->isVisible() => self::PROBLEM_UNAVAILABLE,
             $product->stock === 0 => self::PROBLEM_OUT_OF_STOCK,
             $item->quantity > $product->stock => self::PROBLEM_NOT_ENOUGH,
             default => null,

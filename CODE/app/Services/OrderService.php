@@ -52,10 +52,11 @@ class OrderService
      * Turns the cart into an order.
      *
      * @param  array{customer_name: string, customer_email: string, customer_phone: string, shipping_address: string}  $customer
+     * @param  int  $expectedTotal  the total shown on the checkout page, which the customer agreed to
      *
-     * @throws BusinessRuleException CART_EMPTY, CART_HAS_PROBLEMS, COUPON_REMOVED, NOT_ENOUGH_STOCK
+     * @throws BusinessRuleException CART_EMPTY, CART_HAS_PROBLEMS, COUPON_REMOVED, NOT_ENOUGH_STOCK, PRICES_CHANGED
      */
-    public function place(?Cart $cart, array $customer, string $paymentMethod, ?User $user): Order
+    public function place(?Cart $cart, array $customer, string $paymentMethod, ?User $user, int $expectedTotal): Order
     {
         // First look, outside the transaction: this also removes a coupon that is no longer
         // valid (R-13), and that removal must be kept even though no order is created.
@@ -72,10 +73,11 @@ class OrderService
         }
 
         // The order code is unique; if two orders get the same number at the same moment,
-        // the second one simply tries again with the next number.
+        // the second one simply tries again with the next number. The 3 attempts of
+        // DB::transaction() also retry a deadlock between two first orders of the day.
         for ($attempt = 1; ; $attempt++) {
             try {
-                return DB::transaction(fn () => $this->createOrder($cart, $customer, $paymentMethod, $user));
+                return DB::transaction(fn () => $this->createOrder($cart, $customer, $paymentMethod, $user, $expectedTotal), 3);
             } catch (UniqueConstraintViolationException $e) {
                 if ($attempt >= 3) {
                     throw $e;
@@ -87,13 +89,19 @@ class OrderService
     /**
      * Everything here happens in one transaction (R-10): if anything fails, nothing is saved.
      */
-    private function createOrder(Cart $cart, array $customer, string $paymentMethod, ?User $user): Order
+    private function createOrder(Cart $cart, array $customer, string $paymentMethod, ?User $user, int $expectedTotal): Order
     {
-        $cart = Cart::with(['items', 'coupon'])->lockForUpdate()->findOrFail($cart->id);
+        $cart = Cart::with(['items', 'coupon'])->lockForUpdate()->find($cart->id);
+
+        // A second click on "Place order" waited here for the first one, which already emptied the cart.
+        if (! $cart) {
+            throw new BusinessRuleException('CART_EMPTY', 'Your cart is empty. If you clicked "Place order" twice, your order has already been placed.');
+        }
 
         // R-07: lock the products and check the stock one last time.
         // lockForUpdate makes a second buyer wait until this order is finished.
         $products = Product::whereIn('id', $cart->items->pluck('product_id'))
+            ->with('category')
             ->lockForUpdate()
             ->get()
             ->keyBy('id');
@@ -101,7 +109,7 @@ class OrderService
         $missing = [];
         foreach ($cart->items as $item) {
             $product = $products->get($item->product_id);
-            if (! $product || $product->status !== Product::STATUS_ACTIVE || $product->stock < $item->quantity) {
+            if (! $product || ! $product->isVisible() || $product->stock < $item->quantity) {
                 $missing[] = sprintf('%s (%d left)', $product?->name ?? 'a removed product', $product?->stock ?? 0);
             }
         }
@@ -124,6 +132,13 @@ class OrderService
             throw new BusinessRuleException('COUPON_REMOVED', "Coupon {$coupon->code} can no longer be used. Please check your order again.");
         }
 
+        $discount = $coupon ? $this->coupons->discountFor($coupon, $subtotal) : 0;
+
+        // The customer agreed to the total shown on the checkout page: never charge a different one.
+        if ($subtotal - $discount + self::SHIPPING_FEE !== $expectedTotal) {
+            throw new BusinessRuleException('PRICES_CHANGED', 'Some prices changed after you opened the checkout page. Please check your order again.');
+        }
+
         $order = Order::create([
             'code' => $this->nextCode(),
             'user_id' => $user?->id,                    // null for a guest (R-20)
@@ -133,7 +148,7 @@ class OrderService
             'customer_phone' => $customer['customer_phone'],
             'shipping_address' => $customer['shipping_address'],
             'payment_method' => $paymentMethod,
-            'discount' => $coupon ? $this->coupons->discountFor($coupon, $subtotal) : 0,
+            'discount' => $discount,
             'shipping_fee' => self::SHIPPING_FEE,
             'status' => Order::STATUS_PENDING,           // R-16
         ]);

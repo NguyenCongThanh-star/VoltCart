@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{-- Read by the cart AJAX calls (CART_API.md). --}}
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="VoltCart - cửa hàng điện thoại, laptop và phụ kiện công nghệ.">
     <title>@yield('title', 'VoltCart - Technology for Everyone')</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
@@ -13,9 +15,7 @@
         <div class="site-container topbar-content">
             <span>VoltCart - Technology for Everyone</span>
             <div>
-                {{-- /login and /cart have no route yet (weeks 4-5), so url() is used here.
-                     Switch to route('login') / route('cart.index') once Thanh adds them. --}}
-                <a href="{{ url('/login') }}">Tài khoản</a>
+                <a href="{{ auth()->check() ? route('account.profile.edit') : route('login') }}">Tài khoản</a>
                 <a href="mailto:support@voltcart.com">Hỗ trợ: support@voltcart.com</a>
             </div>
         </div>
@@ -32,15 +32,19 @@
                 <input
                     type="search"
                     name="q"
-                    value="{{ request('q') }}"
+                    value="{{ is_string(request('q')) ? request('q') : '' }}"
                     placeholder="Bạn cần tìm điện thoại, laptop...?"
                     aria-label="Tìm kiếm sản phẩm">
                 <button type="submit">Tìm kiếm</button>
             </form>
 
             <div class="header-actions">
-                <a href="{{ url('/login') }}">Đăng nhập</a>
-                <a href="{{ url('/cart') }}">Giỏ hàng (<span id="cart-count">0</span>)</a>
+                @auth
+                    <a href="{{ route('account.profile.edit') }}">{{ auth()->user()->name }}</a>
+                @else
+                    <a href="{{ route('login') }}">Đăng nhập</a>
+                @endauth
+                <a href="{{ route('cart.index') }}">Giỏ hàng (<span id="cart-count">{{ $cartCount }}</span>)</a>
             </div>
         </div>
     </header>
