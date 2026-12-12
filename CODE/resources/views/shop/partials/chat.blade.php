@@ -16,7 +16,7 @@
             data-messages="{{ route('chat.messages') }}" data-read="{{ route('chat.read') }}"
             data-user="{{ auth()->id() }}">
         <header>
-            <span class="vc-logo" aria-hidden="true">⚡</span>
+            <x-brand-icon class="vc-logo" />
             <h2 id="vc-title">Hỗ trợ VoltCart</h2>
             <button type="button" aria-label="Đóng trò chuyện" class="vc-close">×</button>
         </header>

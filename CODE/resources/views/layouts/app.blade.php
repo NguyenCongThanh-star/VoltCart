@@ -10,6 +10,8 @@
     <meta name="description" content="VoltCart - cửa hàng điện thoại, laptop và phụ kiện công nghệ.">
 
     <title>@yield('title', 'VoltCart - Technology for Everyone')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/voltcart-avatar-blue.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/voltcart-avatar-blue.png') }}">
 
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     @php
@@ -47,7 +49,7 @@
                href="{{ route('home') }}"
                aria-label="VoltCart - Trang chủ">
 
-                <span class="brand-icon" aria-hidden="true">⚡</span>
+                <x-brand-icon class="brand-icon" />
                 <span>VoltCart</span>
             </a>
 
@@ -163,7 +165,7 @@
         <div class="footer-content">
 
             <div>
-                <h2>⚡ VoltCart</h2>
+                <h2 class="footer-brand"><x-brand-icon class="brand-icon" /> VoltCart</h2>
                 <p>Technology for Everyone</p>
                 <p>Công nghệ phù hợp cho học tập và công việc.</p>
             </div>

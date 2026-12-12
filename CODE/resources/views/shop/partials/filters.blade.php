@@ -6,20 +6,21 @@
 @endphp
 
 <form
-    id="{{ $formId ?? 'filter-form' }}"
+    id="filter-form"
     action="{{ route('products.index') }}"
     method="GET"
     class="filter-form"
 >
 
-    <input type="hidden" name="sort"
-           value="{{ $filters['sort'] ?? 'newest' }}">
+    <a href="{{ route('products.index') }}" class="filter-reset">Xóa bộ lọc</a>
 
     <div class="filter-group">
         <h3>Tìm kiếm</h3>
 
         <input
             type="search"
+            aria-label="Tìm tên sản phẩm, hãng"
+            maxlength="100"
             name="q"
             class="filter-search-input"
             placeholder="Tên sản phẩm, hãng..."
@@ -44,8 +45,8 @@
         @endforeach
     </div>
 
-    <div class="filter-group">
-        <h3>Thương hiệu</h3>
+    <details class="filter-group filter-brands" @if ($selectedBrands) open @endif>
+        <summary>Thương hiệu ({{ $brands->count() }})</summary>
 
         @foreach ($brands as $brand)
             <label class="filter-option">
@@ -59,7 +60,7 @@
                 <span>{{ $brand->name }}</span>
             </label>
         @endforeach
-    </div>
+    </details>
 
     <div class="filter-group">
         <h3>Khoảng giá</h3>
@@ -68,6 +69,7 @@
             <input
                 type="number"
                 name="min_price"
+                aria-label="Giá thấp nhất"
                 min="0"
                 placeholder="Từ"
                 value="{{ $filters['min_price'] ?? '' }}"
@@ -76,19 +78,13 @@
             <input
                 type="number"
                 name="max_price"
+                aria-label="Giá cao nhất"
                 min="0"
                 placeholder="Đến"
                 value="{{ $filters['max_price'] ?? '' }}"
             >
         </div>
 
-        @error('min_price')
-            <p class="filter-error">{{ $message }}</p>
-        @enderror
-
-        @error('max_price')
-            <p class="filter-error">{{ $message }}</p>
-        @enderror
     </div>
 
     <div class="filter-group">
@@ -114,10 +110,6 @@
             Áp dụng bộ lọc
         </button>
 
-        <a href="{{ route('products.index') }}"
-           class="btn btn-outline btn-block">
-            Xóa bộ lọc
-        </a>
     </div>
 
 </form>

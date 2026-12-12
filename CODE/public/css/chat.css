@@ -47,7 +47,6 @@
     color: white;
     background: var(--brand-hover);
 }
-.vc-logo { background: white; font-size: 22px; }
 #vc-chat .vc-close { background: transparent; font-size: 28px; line-height: 1; }
 #vc-chat .vc-close:hover, #vc-chat .vc-close:focus-visible { background: #ffffff30; }
 .vc-history {

@@ -5,59 +5,28 @@
 
 @section('content')
 
-    <section class="site-container banner">
-        <div class="banner-content">
-            <p class="banner-label">
-                VOLTCART TECHNOLOGY STORE
-            </p>
-
-            <h1>Nâng cấp trải nghiệm công nghệ của bạn</h1>
-
-            <p>
-                Khám phá điện thoại, laptop và phụ kiện phù hợp
-                với nhu cầu học tập và làm việc.
-                Tìm sản phẩm theo thương hiệu, mức giá và cấu hình bạn cần.
-            </p>
-
-            <div class="hero-actions">
-                <a href="{{ route('products.index') }}"
-                   class="banner-button">
-                    Khám phá sản phẩm
+    <section class="banner" aria-labelledby="banner-title">
+        <div class="site-container banner-inner">
+            <div class="banner-art">
+                <img src="{{ asset('images/legion-r7000p-koi.png') }}" width="1536" height="1024"
+                     fetchpriority="high" alt="Minh họa Lenovo Legion 5 R7000P với tranh cá koi vượt sóng">
+            </div>
+            <div class="banner-content">
+                <div class="banner-brand">
+                    <x-brand-icon />
+                    VoltCart
+                </div>
+                <h1 id="banner-title">Công nghệ cho mọi người</h1>
+                <div class="banner-links">
+                    @foreach ($categories as $category)
+                        <a href="{{ route('products.index', ['category' => $category->slug]) }}">
+                            {{ $category->name }}
+                        </a>
+                    @endforeach
+                </div>
+                <a href="{{ route('products.index') }}" class="banner-button">
+                    Khám phá sản phẩm <span aria-hidden="true">→</span>
                 </a>
-
-                <span>Mua hàng không cần đăng ký tài khoản</span>
-            </div>
-        </div>
-
-        <div class="hero-visual" aria-hidden="true">
-            <div class="hero-glow"></div>
-
-            <div class="laptop-illustration">
-                <div class="laptop-display">
-                    <div class="display-topline">
-                        <span>VOLTCART</span>
-                        <span>● ● ●</span>
-                    </div>
-
-                    <div class="display-content">
-                        <p>TECHNOLOGY FOR EVERYONE</p>
-                        <h2>Find the right device.</h2>
-                        <span>
-                            Smartphones · Laptops · Accessories
-                        </span>
-                    </div>
-                </div>
-
-                <div class="laptop-base"></div>
-            </div>
-
-            <div class="hero-note">
-                <span class="note-dot"></span>
-
-                <div>
-                    <strong>Member Price</strong>
-                    <p>Ưu đãi dành cho thành viên</p>
-                </div>
             </div>
         </div>
     </section>
@@ -78,11 +47,11 @@
             @forelse ($categories as $category)
 
                 @php
-                    $icon = match ($category->slug) {
-                        'smartphones' => '📱',
-                        'laptops' => '💻',
-                        'accessories' => '🎧',
-                        default => '📦',
+                    $photo = match ($category->slug) {
+                        'smartphones' => 'smartphones.jpg',
+                        'laptops' => 'laptops.webp',
+                        'accessories' => 'accessories.jpg',
+                        default => null,
                     };
 
                     $description = match ($category->slug) {
@@ -94,9 +63,15 @@
                 @endphp
 
                 <article class="category-card">
-                    <span class="category-icon" aria-hidden="true">
-                        {{ $icon }}
-                    </span>
+                    <div class="category-photo">
+                        @if ($photo)
+                            <img src="{{ asset('images/categories/'.$photo) }}"
+                                 class="category-photo-{{ $category->slug }}"
+                                 width="800" height="{{ $category->slug === 'laptops' ? 800 : 600 }}" alt="" loading="lazy">
+                        @else
+                            <span aria-hidden="true">📦</span>
+                        @endif
+                    </div>
 
                     <h3>{{ $category->name }}</h3>
 

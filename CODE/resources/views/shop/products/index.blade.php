@@ -23,111 +23,18 @@
 
     <div class="listing-layout">
 
-        <aside class="filter-panel desktop-filter">
+        <details class="filter-panel product-filters" open>
+            <summary>Bộ lọc sản phẩm</summary>
+            @include('shop.partials.filters')
+        </details>
 
-            <h2 class="card-title">Bộ lọc sản phẩm</h2>
-
-            @include('shop.partials.filters', [
-                'formId' => 'filter-form-desktop'
-            ])
-
-        </aside>
-
-        <main class="listing-content">
-
-            <details class="mobile-filter">
-
-                <summary>Bộ lọc sản phẩm</summary>
-
-                @include('shop.partials.filters', [
-                    'formId' => 'filter-form-mobile'
-                ])
-
-            </details>
-
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    @foreach ($errors->all() as $error)
-                        <p>{{ $error }}</p>
-                    @endforeach
-                </div>
-            @endif
-
+        <div class="listing-content">
             <div class="listing-toolbar">
+                <strong id="product-count" role="status">{{ $products->total() }} sản phẩm</strong>
 
-                <div>
-                    <strong>{{ $products->total() }}</strong>
-                    sản phẩm
-
-                    @if (!empty($filters['q']))
-                        <p class="search-result-text">
-                            Kết quả tìm kiếm:
-                            "{{ $filters['q'] }}"
-                        </p>
-                    @endif
-                </div>
-
-                <form
-                    action="{{ route('products.index') }}"
-                    method="GET"
-                    class="sort-control"
-                >
-
-                    @if (!empty($filters['q']))
-                        <input
-                            type="hidden"
-                            name="q"
-                            value="{{ $filters['q'] }}"
-                        >
-                    @endif
-
-                    @foreach ((array) ($filters['category'] ?? []) as $category)
-                        <input
-                            type="hidden"
-                            name="category[]"
-                            value="{{ $category }}"
-                        >
-                    @endforeach
-
-                    @foreach ((array) ($filters['brand'] ?? []) as $brand)
-                        <input
-                            type="hidden"
-                            name="brand[]"
-                            value="{{ $brand }}"
-                        >
-                    @endforeach
-
-                    @foreach ((array) ($filters['ram'] ?? []) as $ram)
-                        <input
-                            type="hidden"
-                            name="ram[]"
-                            value="{{ $ram }}"
-                        >
-                    @endforeach
-
-                    @if (isset($filters['min_price']))
-                        <input
-                            type="hidden"
-                            name="min_price"
-                            value="{{ $filters['min_price'] }}"
-                        >
-                    @endif
-
-                    @if (isset($filters['max_price']))
-                        <input
-                            type="hidden"
-                            name="max_price"
-                            value="{{ $filters['max_price'] }}"
-                        >
-                    @endif
-
+                <div class="sort-control">
                     <label for="sort">Sắp xếp:</label>
-
-                    <select
-                        name="sort"
-                        id="sort"
-                        onchange="this.form.submit()"
-                    >
+                    <select name="sort" id="sort" form="filter-form">
                         <option value="newest"
                             @selected($filters['sort'] === 'newest')>
                             Mới nhất
@@ -145,113 +52,146 @@
                     </select>
 
                     <noscript>
-                        <button type="submit">Sắp xếp</button>
+                        <button type="submit" form="filter-form">Sắp xếp</button>
                     </noscript>
-
-                </form>
-
+                </div>
             </div>
 
-            @if ($products->isEmpty())
+            <div id="product-results">
+                @if ($errors->any())
+                    <div class="alert alert-danger" role="alert">
+                        @foreach ($errors->all() as $error)
+                            <p>{{ $error }}</p>
+                        @endforeach
+                    </div>
+                @endif
 
-                <div class="empty-products">
-
-                    <span class="empty-products-icon">🔍</span>
-
-                    <h2>Không tìm thấy sản phẩm</h2>
-
-                    <p>
-                        Hãy thử từ khóa khác hoặc thay đổi bộ lọc.
-                    </p>
-
-                    <a href="{{ route('products.index') }}"
-                       class="btn btn-primary">
-                        Xem tất cả sản phẩm
-                    </a>
-
-                </div>
-
-            @else
-
-                <div class="product-grid listing-grid">
-
-                    @foreach ($products as $product)
-
-                        @include('shop.partials.product-card', [
-                            'product' => $product
-                        ])
-
+                <div class="active-filters">
+                    @if (isset($filters['q']))
+                        <span>Tìm kiếm: “{{ $filters['q'] }}”</span>
+                    @endif
+                    @foreach ($categories->whereIn('slug', $filters['category'] ?? []) as $category)
+                        <span>{{ $category->name }}</span>
                     @endforeach
-
+                    @foreach ($brands->whereIn('slug', $filters['brand'] ?? []) as $brand)
+                        <span>{{ $brand->name }}</span>
+                    @endforeach
+                    @foreach ($filters['ram'] ?? [] as $ram)
+                        <span>{{ $ram }} GB RAM</span>
+                    @endforeach
+                    @isset($filters['min_price'])
+                        <span>Từ {{ number_format($filters['min_price'], 0, ',', '.') }} ₫</span>
+                    @endisset
+                    @isset($filters['max_price'])
+                        <span>Đến {{ number_format($filters['max_price'], 0, ',', '.') }} ₫</span>
+                    @endisset
                 </div>
 
-                @if ($products->hasPages())
+                @if ($products->isEmpty())
 
-                    <nav class="pagination"
-                         aria-label="Phân trang sản phẩm">
+                    <div class="empty-products">
 
-                        @if ($products->onFirstPage())
+                        <span class="empty-products-icon">🔍</span>
 
-                            <span class="pagination-link is-disabled">
-                                Trước
-                            </span>
+                        <h2>Không tìm thấy sản phẩm</h2>
 
-                        @else
+                        <p>
+                            Hãy thử từ khóa khác hoặc thay đổi bộ lọc.
+                        </p>
 
-                            <a class="pagination-link"
-                               href="{{ $products->previousPageUrl() }}">
-                                Trước
-                            </a>
+                        <a href="{{ route('products.index') }}"
+                           class="btn btn-primary">
+                            Xem tất cả sản phẩm
+                        </a>
 
-                        @endif
+                    </div>
 
-                        @foreach ($products->getUrlRange(1, $products->lastPage()) as $page => $url)
+                @else
 
-                            @if ($page === $products->currentPage())
+                    <div class="product-grid listing-grid">
 
-                                <span
-                                    class="pagination-link is-current"
-                                    aria-current="page"
-                                >
-                                    {{ $page }}
+                        @foreach ($products as $product)
+
+                            @include('shop.partials.product-card', [
+                                'product' => $product
+                            ])
+
+                        @endforeach
+
+                    </div>
+
+                    @if ($products->hasPages())
+
+                        <nav class="pagination"
+                             aria-label="Phân trang sản phẩm">
+
+                            @if ($products->onFirstPage())
+
+                                <span class="pagination-link is-disabled">
+                                    Trước
                                 </span>
 
                             @else
 
                                 <a class="pagination-link"
-                                   href="{{ $url }}">
-                                    {{ $page }}
+                                   href="{{ $products->previousPageUrl() }}">
+                                    Trước
                                 </a>
 
                             @endif
 
-                        @endforeach
+                            @foreach ($products->getUrlRange(1, $products->lastPage()) as $page => $url)
 
-                        @if ($products->hasMorePages())
+                                @if ($page === $products->currentPage())
 
-                            <a class="pagination-link"
-                               href="{{ $products->nextPageUrl() }}">
-                                Sau
-                            </a>
+                                    <span
+                                        class="pagination-link is-current"
+                                        aria-current="page"
+                                    >
+                                        {{ $page }}
+                                    </span>
 
-                        @else
+                                @else
 
-                            <span class="pagination-link is-disabled">
-                                Sau
-                            </span>
+                                    <a class="pagination-link"
+                                       href="{{ $url }}">
+                                        {{ $page }}
+                                    </a>
 
-                        @endif
+                                @endif
 
-                    </nav>
+                            @endforeach
+
+                            @if ($products->hasMorePages())
+
+                                <a class="pagination-link"
+                                   href="{{ $products->nextPageUrl() }}">
+                                    Sau
+                                </a>
+
+                            @else
+
+                                <span class="pagination-link is-disabled">
+                                    Sau
+                                </span>
+
+                            @endif
+
+                        </nav>
+
+                    @endif
 
                 @endif
 
-            @endif
-
-        </main>
+            </div>
+        </div>
 
     </div>
 
 </section>
 
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/product-filters.js') }}" defer></script>
+@endpush
