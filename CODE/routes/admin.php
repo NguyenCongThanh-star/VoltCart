@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\ChatController;
+use App\Http\Controllers\Shop\ChatController as ChatMessagesController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -30,4 +32,12 @@ Route::prefix('admin')
     ->group(function () {
         // Where LoginController sends an administrator. Placeholder until the dashboard (Q-02) is built.
         Route::view('/', 'admin.dashboard')->name('dashboard');
+
+        Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
+        Route::prefix('chat/{conversation}')->whereNumber('conversation')->name('chat.')
+            ->controller(ChatMessagesController::class)->group(function () {
+                Route::get('/messages', 'messages')->name('messages');
+                Route::post('/messages', 'store')->name('store');
+                Route::patch('/read', 'markAsRead')->name('read');
+            });
     });

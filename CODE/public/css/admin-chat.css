@@ -1,0 +1,54 @@
+.inbox { padding: 24px 0 40px; }
+.inbox > a { color: var(--brand-hover); }
+.inbox h1 { font-size: clamp(22px, 4vw, 30px); margin: 6px 0 18px; }
+.inbox-grid {
+    display: grid;
+    grid-template-columns: minmax(270px, 32%) minmax(0, 1fr);
+    grid-template-rows: 100%;
+    height: clamp(460px, 68dvh, 820px);
+    background: white;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    border-radius: 14px;
+    overflow: hidden;
+}
+.inbox aside { display: flex; flex-direction: column; border-right: 1px solid var(--border); min-width: 0; }
+.inbox-tools { padding: 16px; border-bottom: 1px solid var(--border); }
+.inbox-tools input[type=search] {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+}
+.inbox-tools label { cursor: pointer; accent-color: var(--brand-hover); }
+.inbox-status:not(:empty), .inbox-placeholder { padding: 20px; color: var(--muted); text-align: center; }
+.inbox-placeholder { align-self: center; }
+.inbox-list { overflow: auto; }
+.inbox-list button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+    align-items: center;
+    width: 100%;
+    padding: 14px 16px;
+    text-align: left;
+    background: white;
+    color: var(--text);
+    border: 0;
+    border-bottom: 1px solid var(--border);
+}
+.inbox-list button:hover { background: var(--brand-pale); }
+.inbox-list button[aria-current=true] { background: var(--brand-soft); box-shadow: inset 4px 0 var(--brand); }
+.inbox-list button:focus-visible { outline-offset: -3px; }
+.inbox-list strong, .inbox-list span, .inbox #vc-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.inbox-list span { color: var(--muted); font-size: 14px; }
+.inbox-list time { color: var(--muted); font-size: 12px; }
+.inbox-list b { justify-self: end; border-radius: 15px; padding: 1px 8px; background: var(--brand-hover); color: white; font-size: 12px; }
+.inbox #vc-chat { position: static; width: 100%; height: 100%; border-radius: 0; box-shadow: none; padding: 0; }
+.inbox #vc-chat:not([hidden]) { display: flex; flex-direction: column; }
+.inbox #vc-chat button[type=submit] { width: 68px; border-radius: 12px; }
+@media (max-width: 720px) {
+    .inbox-grid { grid-template-columns: 100%; height: 75dvh; }
+    .inbox-placeholder, .inbox-grid:has(#vc-chat:not([hidden])) aside { display: none; }
+}

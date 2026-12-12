@@ -12,6 +12,12 @@
     <title>@yield('title', 'VoltCart - Technology for Everyone')</title>
 
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @php
+        $showChat = !auth()->user()?->isAdmin() && !request()->routeIs('login', 'register');
+    @endphp
+    @if ($showChat)
+        <link rel="stylesheet" href="{{ asset('css/chat.css') }}">
+    @endif
 
     @stack('styles')
 </head>
@@ -193,6 +199,10 @@
         </div>
 
     </footer>
+
+    @if ($showChat)
+        @include('shop.partials.chat')
+    @endif
 
     @stack('scripts')
 
