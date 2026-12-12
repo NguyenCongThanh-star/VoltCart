@@ -15,6 +15,8 @@
             ['admin.categories.index', 'admin.categories.*', 'Danh mục'],
             ['admin.products.index', 'admin.products.*', 'Sản phẩm'],
             ['admin.orders.index', 'admin.orders.*', 'Đơn hàng'],
+            ['admin.customers.index', 'admin.customers.*', 'Khách hàng'],
+            ['admin.coupons.index', 'admin.coupons.*', 'Mã giảm giá'],
         ];
     @endphp
 
