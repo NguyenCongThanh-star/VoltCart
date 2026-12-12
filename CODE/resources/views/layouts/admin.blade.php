@@ -14,6 +14,7 @@
             ['admin.dashboard', 'admin.dashboard', 'Tổng quan'],
             ['admin.categories.index', 'admin.categories.*', 'Danh mục'],
             ['admin.products.index', 'admin.products.*', 'Sản phẩm'],
+            ['admin.orders.index', 'admin.orders.*', 'Đơn hàng'],
         ];
     @endphp
 
