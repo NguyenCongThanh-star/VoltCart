@@ -13,6 +13,7 @@
         $menu = [
             ['admin.dashboard', 'admin.dashboard', 'Tổng quan'],
             ['admin.categories.index', 'admin.categories.*', 'Danh mục'],
+            ['admin.products.index', 'admin.products.*', 'Sản phẩm'],
         ];
     @endphp
 
