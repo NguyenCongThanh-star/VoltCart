@@ -40,7 +40,7 @@ class ProductRequest extends FormRequest
             'status' => ['required', Rule::in([Product::STATUS_ACTIVE, Product::STATUS_HIDDEN])],
             'specifications' => ['nullable', 'string', 'max:5000'],
             'images' => ['array', 'max:8'],
-            'images.*' => ['file', 'mimes:jpg,jpeg,png,webp', 'max:2048'], // KB
+            'images.*' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'], // KB
             'delete_images' => ['array'],
             'delete_images.*' => ['integer'],
             'primary_image' => ['nullable', 'integer'],
@@ -94,10 +94,11 @@ class ProductRequest extends FormRequest
             [$label, $value] = array_map('trim', explode(':', $line, 2)) + [1 => ''];
 
             if ($label !== '' && $value !== '') {
-                $specifications[mb_substr($label, 0, 60)] = mb_substr($value, 0, 255);
+                // Keyed case-insensitively: the unique (product_id, label) index treats "RAM" and "ram" as the same label.
+                $specifications[mb_strtolower($label = mb_substr($label, 0, 60))] = [$label, mb_substr($value, 0, 255)];
             }
         }
 
-        return $specifications;
+        return array_column($specifications, 1, 0);
     }
 }

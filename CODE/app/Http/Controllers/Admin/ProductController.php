@@ -132,7 +132,8 @@ class ProductController extends Controller
         ProductImage::whereKey($removed->modelKeys())->delete();
 
         $sortOrder = (int) ProductImage::where('product_id', $product->id)->max('sort_order');
-        foreach ($request->file('images', []) as $file) {
+        // An empty file field may arrive as [null] when no new picture was chosen.
+        foreach (array_filter($request->file('images', [])) as $file) {
             $product->images()->create([
                 'path' => $file->store('products', 'public'),
                 'alt_text' => $product->name,
