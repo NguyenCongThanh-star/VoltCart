@@ -1,0 +1,500 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{Times New Roman}
+    {\setmainfont{Times New Roman}}
+    {\setmainfont{TeX Gyre Termes}}
+\fi
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{ltablex}
+\keepXColumns
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!60!black}
+
+% Diagram PDFs are copied from DOCUMENTATION/analysis/diagrams/ into figures/,
+% so this folder compiles on its own (for example on Overleaf).
+\graphicspath{{figures/}}
+
+% Keep headings together with the start of what follows them.
+\pretocmd{\section}{\needspace{10\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{10\baselineskip}}{}{}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{M}[1]{>{\raggedright\arraybackslash}m{#1}}
+
+\newcommand{\done}{Done}
+\newcommand{\partly}{Partly done}
+\newcommand{\notyet}{Not started}
+
+\newcommand{\TeamName}{WEB\_2627302\_10}
+\newcommand{\ProjectName}{VoltCart}
+\newcommand{\RepoURL}{\url{https://github.com/NguyenCongThanh-star/VoltCart}}
+\newcommand{\MemberA}{Nguyễn Công Thành\newline (ID: 075206021787)}
+\newcommand{\MemberB}{Nguyễn Minh Mẫn\newline (ID: 082206008044)}
+\newcommand{\MemberC}{Lương Nhất Khôi\newline (ID: 079205031630)}
+\newcommand{\MemberD}{Huỳnh Nhật Hòa\newline (ID: 079206007483)}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Checkpoint 02: Working core flow}\\[0.4em]
+  {\large Web e-commerce project: \ProjectName{} (smartphones and laptops store)}\\[0.3em]
+  Team: \TeamName \quad|\quad Repository: \RepoURL\\[0.2em]
+  Status on 06/12/2026 (session 06)
+\end{center}
+\vspace{-0.5em}
+\noindent\rule{\linewidth}{0.4pt}
+
+\part*{\large Part A: Requirements and design}
+
+\section{Project overview}
+
+\ProjectName{} is an online store for consumer electronics (smartphones, laptops and basic accessories)
+for students and young professionals in Vietnam. Customers can browse and buy as guests without an
+account. Logged-in members pay a lower member price. One administrator role manages products, orders,
+customers and coupons in a separate area. The scope decisions of Checkpoint 01 have not changed:
+
+\begin{tabularx}{\linewidth}{|l|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Topic} & \textbf{Choice} \\ \hline \endhead
+Member pricing & Every product has a guest price and a member price (member price $\le$ guest price). \\ \hline
+Delivery fee   & Fixed 30{,}000 VND for every order. \\ \hline
+Coupon rule    & Fixed amount off above a minimum subtotal, e.g.\ \texttt{VOLT200K}: 200{,}000 VND off
+                 orders from 3{,}000{,}000 VND. \\ \hline
+Payment        & Simulated: cash on delivery (COD) or simulated bank transfer; no real payment gateway. \\ \hline
+Roles          & Guest, Member, one Administrator role. \\ \hline
+Technology     & Laravel 11 (PHP 8.3), MySQL 8.4 (Laragon), hand-written HTML/CSS and vanilla JavaScript. \\ \hline
+\end{tabularx}
+
+\begin{tabularx}{\linewidth}{|L{3.3cm}|L{2.7cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Member} & \textbf{Role} & \textbf{Main responsibilities} \\ \hline \endhead
+\MemberA & Team leader, backend core & Database design, authentication and authorization, pricing logic
+          (guest/member), cart and checkout, coupon validation, Git workflow and code review. \\ \hline
+\MemberB & Customer frontend & HTML/CSS design system, responsive layout, home page, product list and
+          detail, cart and checkout pages with AJAX. \\ \hline
+\MemberC & Administrator area & Administrator layout, product and category management, order management
+          and status updates, customers, coupons. \\ \hline
+\MemberD & Reports, accounts, testing & Dashboard and sales report, profile and order history, sample
+          data and seeders, \texttt{TEST\_CASES.xlsx}, documentation. \\ \hline
+\end{tabularx}
+
+\section{Checkpoint 02 checklist}
+
+The table gives the status of each item required at session 06 (assignment section 7).
+
+\begin{tabularx}{\linewidth}{|c|L{4.6cm}|L{2.1cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{\#} & \textbf{Requirement} & \textbf{Status} & \textbf{Evidence / what is missing} \\ \hline \endhead
+1 & Product browsing connected to the database & \partly &
+    Backend done: search by name and brand, filters, sorting, paging, guest/member price. The views still
+    show fixed sample products; the detail view is missing. \\ \hline
+2 & Guest purchase flow: browsing $\rightarrow$ cart $\rightarrow$ basic checkout & \partly &
+    Cart, coupon and order services and the cart JSON API are done and tested. Cart, checkout and
+    confirmation views are missing. \\ \hline
+3 & Basic customer login and member price rule & \partly &
+    Register, login, logout, password rules, locked accounts, guest-cart merge and the pricing service
+    are done. Login and register views are missing. \\ \hline
+4 & Administrator area: product/category and basic order management & \notyet &
+    The \texttt{/admin} routes are protected by the \texttt{auth} and \texttt{admin} middleware, and
+    \texttt{OrderService::changeStatus()} is ready. Administrator pages are not started. \\ \hline
+5 & Final functional requirements, use case / user flow, initial database design with ERD & \done &
+    Sections 3 to 5 of this report. \\ \hline
+6 & Basic UI prototype or initial screens & \partly &
+    Customer layout, home and product list screens (responsive). Administrator screens are missing. \\ \hline
+7 & Database scripts or migrations, and sample data & \done &
+    13 migrations, \texttt{DATABASE/schema.sql}, seeders with 40 products and
+    \texttt{DATABASE/sample-database-data.sql} (section 7). \\ \hline
+8 & At least one asynchronous interaction and responsive UI & \partly &
+    Cart and coupon JSON API ready for \texttt{fetch()}; the JavaScript is not written yet. The CSS
+    has mobile layouts. \\ \hline
+9 & Short progress note & \done & Section 10 of this report. \\ \hline
+\end{tabularx}
+
+\section{Final functional requirements}
+
+This is the final list of requirements; it replaces the initial feature list of Checkpoint 01. Each
+requirement has a code that is also used in the source code comments and in the test cases
+(C = customer, Q = administrator, U = user interface, R = business rule, M = advanced feature).
+The full version is \texttt{DOCUMENTATION/checkpoints/Checkpoint\_02/FUNCTIONAL\_REQUIREMENTS.md}.
+
+\subsection{Actors}
+
+\begin{tabularx}{\linewidth}{|l|L{2.6cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Code} & \textbf{Actor} & \textbf{Can do} \\ \hline \endhead
+A1 & Guest & Browse, search and filter products; use the cart; place an order at the guest price;
+           register; log in. \\ \hline
+A2 & Member & Everything a guest can do, plus: buy at the member price, edit the profile, see the
+            order history, chat with the store. \\ \hline
+A3 & Administrator & Manage products, categories, orders, customers and coupons; answer chat; see
+                   the dashboard and reports. \\ \hline
+\end{tabularx}
+
+\subsection{Customer features}
+
+\begin{tabularx}{\linewidth}{|l|L{3.2cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Code} & \textbf{Feature} & \textbf{Description} \\ \hline \endhead
+C-01 & Home page & Banner, featured products, category menu. \\ \hline
+C-02 & Product list & Products by category (Smartphones, Laptops, Accessories), with paging. \\ \hline
+C-03 & Search & Search box on every page; searches product name and brand; shows the number of
+               results; says when nothing is found. \\ \hline
+C-04 & Filter and sort & Filter by brand, price range and RAM; sort by price or newest; works
+                        together with the keyword. \\ \hline
+C-05 & Product detail & Images, description, specifications, guest and member price, stock status. \\ \hline
+C-06 & Register & Create an account with validation of every field and password rules. \\ \hline
+C-07 & Log in, log out & Locked accounts cannot log in; repeated wrong passwords are slowed down. \\ \hline
+C-08 & Profile & Edit name, email, phone number and delivery address. \\ \hline
+C-09 & Member price & A member always sees and pays the member price, from the list to checkout. \\ \hline
+C-10 & Shopping cart & Add, change quantity, remove and see the subtotal without reloading the page (AJAX). \\ \hline
+C-11 & Stock check & The quantity cannot exceed the stock; stock is checked again when the order is placed. \\ \hline
+C-12 & Checkout & Delivery details form; members get their profile filled in; guests need no account. \\ \hline
+C-13 & Coupon & Enter a code; the system checks it and applies the discount (AJAX). \\ \hline
+C-14 & Order summary & Subtotal $-$ discount $+$ delivery fee $=$ total, with the applicable price. \\ \hline
+C-15 & Simulated payment & COD or simulated bank transfer. \\ \hline
+C-16 & Order confirmation & Success page with the order code; bank details for a simulated transfer. \\ \hline
+C-17 & Order history & The member's orders, order details and the status set by the administrator. \\ \hline
+C-18 & Messages & Messages for success, invalid input, empty results and errors. \\ \hline
+\end{tabularx}
+
+\subsection{Administrator features}
+
+\begin{tabularx}{\linewidth}{|l|L{3.2cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Code} & \textbf{Feature} & \textbf{Description} \\ \hline \endhead
+Q-01 & Administrator access & Separate \texttt{/admin} area; customer accounts cannot open it. \\ \hline
+Q-02 & Dashboard & Total orders, sales, customers and products; sales by day. \\ \hline
+Q-03 & Categories & Create, edit and delete categories. \\ \hline
+Q-04 & Products & Create, view, edit and delete: brand, images, description, specifications, guest
+                 and member price, stock, visible / hidden. \\ \hline
+Q-05 & Product search & Find a product by name to edit it. \\ \hline
+Q-06 & Safe delete & A product used in an order cannot be deleted; the administrator hides it. \\ \hline
+Q-07 & Order list & Search by order code, email or phone; filter by status; view order details. \\ \hline
+Q-08 & Order status & Change the status following the order life cycle; stock is returned when an
+                     order is cancelled. \\ \hline
+Q-09 & Customers & View customer information; lock or unlock an account. \\ \hline
+Q-10 & Coupons & Create coupons, change the value and minimum order, switch on / off. \\ \hline
+Q-11 & Sales report & Choose a date range and see a summary table. \\ \hline
+\end{tabularx}
+
+\subsection{User interface}
+
+\begin{tabularx}{\linewidth}{|l|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Code} & \textbf{Requirement} \\ \hline \endhead
+U-01 & Same layout, colors and fonts on every page. \\ \hline
+U-02 & Responsive on desktop and mobile. \\ \hline
+U-03 & At least one AJAX interaction (cart in C-10 and coupon in C-13). \\ \hline
+U-04 & Loading, empty and error states where useful. \\ \hline
+U-05 & Images with a suitable size and alternative text. \\ \hline
+\end{tabularx}
+
+\subsection{Main business rules}
+
+\begin{tabularx}{\linewidth}{|L{2.6cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Code} & \textbf{Rule} \\ \hline \endhead
+R-01 to R-03 & Two prices per product (member $\le$ guest). Guests pay the guest price, members the
+               member price. Prices are always calculated on the server; prices sent by the browser
+               are never trusted. \\ \hline
+R-04 & Product name and unit price are copied into the order; later price changes do not change old orders. \\ \hline
+R-05 to R-07 & Only visible, in-stock products can be added. The quantity is from 1 up to the stock.
+               Stock is checked again when the order is placed. \\ \hline
+R-08 to R-10 & Stock is reduced when the order is created and returned when it is cancelled. The order,
+               its order items and the stock change in one database transaction. \\ \hline
+R-11 to R-13 & One coupon per order. A coupon is valid when it exists, is switched on and the subtotal
+               reaches its minimum. If the subtotal drops below the minimum, the coupon is removed
+               automatically and the customer is told. \\ \hline
+R-14 to R-15 & Delivery fee 30{,}000 VND. Total $=$ subtotal $-$ discount $+$ delivery fee. \\ \hline
+R-16 to R-19 & New orders are Pending. Pending $\rightarrow$ Confirmed $\rightarrow$ Shipping
+               $\rightarrow$ Completed; cancel only while Pending or Confirmed; Completed and
+               Cancelled are final. \\ \hline
+R-20 to R-21 & Guest orders have no account. Sales count Completed orders only. \\ \hline
+R-22 to R-25 & Unique email; bcrypt-hashed passwords of 8 to 64 characters with upper-case, lower-case,
+               a number and a symbol; locked accounts cannot log in; only administrators open
+               \texttt{/admin}; members see only their own orders. \\ \hline
+R-31 & The cart is stored in the database (by account or by browser session); the guest cart is
+       merged into the member cart at login, never above the stock. \\ \hline
+\end{tabularx}
+
+\subsection{Advanced features}
+
+\begin{tabularx}{\linewidth}{|L{2.6cm}|Y|L{4.2cm}|}
+\hline
+\rowcolor{gray!15} \textbf{Code} & \textbf{Feature} & \textbf{Decision} \\ \hline \endhead
+M-13 & Chat between members and the store (AJAX, refreshed every few seconds) &
+       Will do in week 7; approved by the instructor at session 04. \\ \hline
+M-01 & Guest order lookup by order code and email & Will do. \\ \hline
+M-02 to M-08 & Customer cancel, low-stock report, password change, related products, best sellers,
+               search suggestions, more charts & If time allows. \\ \hline
+\end{tabularx}
+
+The project leaves out product variants, installment payment, trade-in, a real payment gateway,
+IMEI/warranty tracking, multiple warehouses, multiple administrator roles, a single-page application
+and WebSocket chat.
+
+\section{Use case and user flows}
+
+\subsection{Use case diagram}
+
+The use cases are grouped into six packages. Guest and Member are two forms of Customer; Member
+inherits every Guest use case (Figure 1).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[height=0.72\textheight,keepaspectratio]{UC-overview.pdf}
+\caption*{\small Figure 1. Use case overview (\texttt{UC-overview.pdf}).}
+\end{figure}
+
+\subsection{Main user flows}
+
+Each flow has one activity diagram and one sequence diagram in \path{DOCUMENTATION/analysis/diagrams/}.
+
+\begin{tabularx}{\linewidth}{|c|L{2.6cm}|Y|L{2.2cm}|}
+\hline
+\rowcolor{gray!15} \textbf{\#} & \textbf{Flow} & \textbf{Steps} & \textbf{Diagrams} \\ \hline \endhead
+1 & Guest purchase & Home $\rightarrow$ product list (search, filter) $\rightarrow$ product detail
+    $\rightarrow$ add to cart $\rightarrow$ change quantity $\rightarrow$ apply \texttt{VOLT200K}
+    $\rightarrow$ checkout form $\rightarrow$ COD or transfer $\rightarrow$ confirmation with
+    order code. & AD-02, AD-03, AD-04 \\ \hline
+2 & Member purchase & Log in (guest cart is merged) $\rightarrow$ member prices shown
+    $\rightarrow$ checkout with the profile filled in $\rightarrow$ order appears in the order
+    history. & AD-01, AD-04 \\ \hline
+3 & Administrator order processing & Administrator logs in $\rightarrow$ order list $\rightarrow$ search
+    $\rightarrow$ Confirm $\rightarrow$ Ship $\rightarrow$ Complete (or Cancel, which returns the
+    stock) $\rightarrow$ the customer sees the new status. & AD-05, Figure 2 \\ \hline
+4 & Administrator product management & Add a product with images and prices $\rightarrow$ edit
+    $\rightarrow$ hide; deleting a product used in an order is refused. & AD-06 \\ \hline
+5 & Chat (week 7) & Member sends a message $\rightarrow$ administrator inbox $\rightarrow$
+    administrator replies $\rightarrow$ member sees the reply. & AD-07 \\ \hline
+\end{tabularx}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth,keepaspectratio]{STD-order-status.pdf}
+\caption*{\small Figure 2. Order status life cycle (\texttt{STD-order-status.pdf}).}
+\end{figure}
+
+\section{Database design}
+
+The database has 11 application tables in MySQL 8.4. It is created by the Laravel migrations
+in \texttt{CODE/database/migrations} and exported to \texttt{DATABASE/schema.sql}. All money is stored
+as whole VND in \texttt{BIGINT UNSIGNED} columns. Every column is described in
+\texttt{DATABASE/ERD.md}; the diagram is on a separate landscape page (Figure 3).
+
+\subsection{Tables}
+
+\begin{tabularx}{\linewidth}{|L{5.1cm}|L{3.6cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Table} & \textbf{One row is} & \textbf{Main keys and relationships} \\ \hline \endhead
+\texttt{users} & A customer or administrator account & UK email; role customer/admin; status active/locked \\ \hline
+\texttt{categories} & Smartphones, Laptops, Accessories & UK slug; has many products \\ \hline
+\texttt{brands} & A manufacturer (Apple, Samsung\ldots) & UK name, UK slug; has many products \\ \hline
+\texttt{products} & A product with a guest and a member price & UK slug; FK \texttt{category\_id},
+    \texttt{brand\_id} (restrict) \\ \hline
+\texttt{product\_images} & One image of a product & FK \texttt{product\_id} (cascade) \\ \hline
+\texttt{product\_specifications} & One line of the specification table & UK (\texttt{product\_id}, label);
+    FK \texttt{product\_id} (cascade) \\ \hline
+\texttt{coupons} & A discount code & UK code; switched off when no longer used, never deleted \\ \hline
+\texttt{carts} & The cart of one member or one guest session & UK \texttt{user\_id}, UK
+    \texttt{session\_id}; CHECK exactly one owner \\ \hline
+\texttt{cart\_items} & A product and quantity in a cart & UK (\texttt{cart\_id}, \texttt{product\_id});
+    CHECK quantity $\ge 1$; no price stored \\ \hline
+\texttt{orders} & A placed order (member or guest) & UK code \texttt{VC-YYYYMMDD-NNNN}; FK
+    \texttt{user\_id}, \texttt{coupon\_id} (restrict, nullable); CHECK status and payment method \\ \hline
+\texttt{order\_items} & A product line with name and price copied at purchase & UK (\texttt{order\_id},
+    \texttt{product\_id}); FK \texttt{product\_id} (restrict) \\ \hline
+\end{tabularx}
+
+\subsection{Normalization (BCNF)}
+
+Every cell holds one value (1NF). Product specifications are stored in
+\texttt{product\_specifications} with one row per label, so a product can have any number of them.
+
+In every table, the left side of each functional dependency is a candidate key (BCNF). Brands are
+stored once in their own table, so the same brand cannot be written as ``Apple'' in one product and
+``apple'' in another.
+
+The database stores no derived values. Line total, order subtotal and order total are calculated
+when needed: unit price $\times$ quantity, and subtotal $-$ discount $+$ delivery fee.
+
+The order keeps copies of the product name, unit price, discount, delivery fee and delivery details.
+They record the values at the time of the order. Products, coupons and accounts can change later, and
+the copies keep old orders correct, so they do not break BCNF.
+
+A category, brand, product, coupon or account used by an order cannot be deleted (RESTRICT). The
+administrator hides the product, switches the coupon off or locks the account.
+
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{ERD-database.pdf}
+\caption*{\small Figure 3. Entity relationship diagram (\texttt{ERD-database.pdf}). The chat tables
+(\texttt{conversations}, \texttt{messages}) are added with the chat feature in week 7.}
+\end{figure}
+\end{landscape}
+
+\part*{\large Part B: Implementation and progress}
+
+\section{Initial screens}
+
+\begin{tabularx}{\linewidth}{|L{6.5cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Screen} & \textbf{Status} \\ \hline \endhead
+Main layout (header with search, category menu, cart icon; footer) & Done, responsive. \\ \hline
+Home page & Screen done. It still shows three fixed sample products instead of the featured
+    products from the database. \\ \hline
+Product list with filter panel and sorting & Screen done; the filters collapse into a button on
+    mobile. It still shows fixed sample products instead of database results. \\ \hline
+Member profile, order history and order detail & Done, with the backend (C-08, C-17). \\ \hline
+Product detail, login, register, cart, checkout, confirmation & Not started; the backend for these
+    screens is ready. \\ \hline
+Administrator layout and pages & Not started. \\ \hline
+\end{tabularx}
+
+\section{Database scripts and sample data}
+
+There are 13 Laravel migrations: the 11 application tables plus the Laravel session, cache and job
+tables. \texttt{DATABASE/schema.sql} was exported from the migrations and tested by loading it into an
+empty database, which gave 18 tables, 6 CHECK constraints and 12 foreign keys.
+
+The sample data is in \texttt{DATA/sample-data/products.csv}: 40 products in the 3 categories, from
+16 brands, each with a product photo. Six seeders load it with
+\texttt{php artisan migrate:fresh -{}-seed}:
+
+\begin{tabularx}{\linewidth}{|L{3.6cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Seeder} & \textbf{What it creates} \\ \hline \endhead
+\texttt{UserSeeder} & 1 administrator and 4 member accounts; the passwords follow the site password
+    rules, and \texttt{DOCUMENTATION/SETUP.md} gives them for the demo. \\ \hline
+\texttt{CategorySeeder} & Smartphones, Laptops, Accessories. \\ \hline
+\texttt{BrandSeeder} & The 16 brands. \\ \hline
+\texttt{ProductSeeder} & The 40 products with guest and member prices, stock, photos and specification
+    lines. \\ \hline
+\texttt{CouponSeeder} & \texttt{VOLT200K}. \\ \hline
+\texttt{OrderSeeder} & 15 sample orders spread over the last 30 days, in every status. \\ \hline
+\end{tabularx}
+
+\texttt{DATABASE/sample-database-data.sql} is a MySQL dump of the seeded database for anyone who
+does not run Laravel.
+
+\section{Asynchronous interaction}
+
+The cart and the coupon are updated with \texttt{fetch()} and JSON, without reloading the page. The API
+is finished and documented in \texttt{DOCUMENTATION/guides/CART\_API.md}:
+
+\begin{tabularx}{\linewidth}{|L{5cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Action} & \textbf{Request} \\ \hline \endhead
+Get the cart & \texttt{GET /cart} (\texttt{Accept: application/json}) \\ \hline
+Add to cart & \texttt{POST /cart/items} \\ \hline
+Change quantity / remove & \texttt{PATCH} or \texttt{DELETE /cart/items/\{product\_id\}} \\ \hline
+Apply / remove coupon & \texttt{POST} or \texttt{DELETE /cart/coupon} \\ \hline
+\end{tabularx}
+
+Every answer has the same fields: \texttt{ok}, \texttt{message}, the recalculated cart (items, subtotal,
+discount, delivery fee, total, member or guest price) and notices. Errors carry a code such as
+\texttt{NOT\_ENOUGH\_STOCK} or \texttt{COUPON\_MIN\_NOT\_MET} so the page can show the right message.
+
+\section{Testing}
+
+The backend was checked with automated feature tests on a separate test database. They covered password
+and account rules, cart stock limits, coupon rules and automatic removal, member and guest prices, the
+guest cart merge at login, guest and member checkout, the order code sequence, the price copy in
+orders, status changes with stock returned on cancel, and product search, filters and paging.
+Four more feature tests cover the profile and order history: a guest is sent to the login page, a
+member edits the profile, a duplicate email or wrong phone number is refused, and a member sees only
+their own orders.
+
+\texttt{DOCUMENTATION/TEST\_CASES.xlsx} has 40 test cases with the 10 required columns, from the
+database and seeders through browsing, search and filters, accounts, cart, coupon and checkout, to the
+administrator area. The cases for screens that are not built yet will be run once those screens exist.
+
+\section{Progress note}
+
+\subsection{Completed work}
+
+\begin{itemize}
+  \item Business analysis, final functional requirements and 17 diagrams (use case, 7 activity,
+        7 sequence, order status, ERD).
+  \item Database design in BCNF with 11 tables, migrations and \texttt{schema.sql}.
+  \item Accounts: register, login, logout, password rules, locked accounts, limit on wrong passwords,
+        administrator-only middleware.
+  \item Guest and member pricing in one service, used by the product pages, the cart and checkout.
+  \item Product browsing backend: search, filters, sorting, paging, detail.
+  \item Cart for guests and members stored in the database, JSON API, coupon \texttt{VOLT200K}, checkout
+        with COD and simulated transfer, order placement in one transaction, order status changes.
+  \item Customer design system, main layout, home and product list screens with responsive layout.
+  \item Sample data and seeders: 40 products with photos, 16 brands, 5 accounts, \texttt{VOLT200K},
+        15 sample orders, and the SQL dump.
+  \item Member profile and order history pages, with feature tests.
+  \item \texttt{TEST\_CASES.xlsx} with 40 test cases.
+\end{itemize}
+
+\subsection{Current problems}
+
+\begin{tabularx}{\linewidth}{|Y|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Problem} & \textbf{Action} \\ \hline \endhead
+The customer views still show fixed sample data instead of data from the backend. & Connect the
+    views using \texttt{CART\_API.md} and \texttt{PRODUCT\_PAGES.md}. \\ \hline
+The administrator area is not started. & Build the administrator layout, product management and the
+    order list first. \\ \hline
+The backend, the seeders and the account pages are on three branches (\texttt{feature/cart-checkout},
+    \texttt{feature/sample-data-seeders}, \texttt{feature/account-profile-orders}), not yet merged into
+    \texttt{develop}. & Merge them in that order after review, then run
+    \texttt{migrate:fresh -{}-seed} on a fresh install. \\ \hline
+The interface text is in Vietnamese and the system messages are in English. & Choose one language for
+    the whole site. \\ \hline
+\end{tabularx}
+
+\needspace{14\baselineskip}
+\subsection{Next development tasks}
+
+\begin{tabularx}{\linewidth}{|L{3cm}|Y|L{2cm}|}
+\hline
+\rowcolor{gray!15} \textbf{When} & \textbf{Task} & \textbf{Owner} \\ \hline \endhead
+Before session 06 & Run the test cases in \texttt{TEST\_CASES.xlsx} and record the actual results. & Hòa \\ \hline
+Before session 06 & Login, register, product detail, cart (AJAX), checkout and confirmation views. & Mẫn \\ \hline
+Before session 06 & Administrator layout, category and product management, order list and status update. & Khôi \\ \hline
+Before session 06 & Merge into \texttt{develop}, fresh install, demo rehearsal. & Thành \\ \hline
+Week 7 & Dashboard and sales report. & Hòa \\ \hline
+Week 7 & Coupon and customer management. & Khôi \\ \hline
+Week 7 & Chat between members and the store (M-13). & Mẫn \\ \hline
+Week 7 & Guest order lookup (M-01), security review. & Thành \\ \hline
+Week 8 (CP3) & Bug fixes, test results, final report, demo video, submission package. & Everyone \\ \hline
+\end{tabularx}
+
+\end{document}
