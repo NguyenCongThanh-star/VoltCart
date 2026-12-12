@@ -68,7 +68,7 @@ class LoginController extends Controller
         $request->session()->regenerate();
 
         if (Auth::user()->isAdmin()) {
-            return redirect()->to('/admin');
+            return redirect()->route('admin.dashboard');
         }
 
         // Back to the page the member wanted before being asked to log in, or the home page.

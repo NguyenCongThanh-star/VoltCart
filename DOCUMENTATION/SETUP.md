@@ -66,6 +66,23 @@ composer install
 php artisan migrate:fresh --seed
 ```
 
+## Running the tests
+
+The tests use their own database, `voltcart_testing` (set in `CODE/phpunit.xml`), and rebuild it
+on every run, so your `voltcart` data is never touched. Create it once, then run the tests:
+
+```bash
+mysql -u root -e "CREATE DATABASE voltcart_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+```
+
+```bash
+php artisan config:clear
+php artisan test
+```
+
+`config:clear` matters: with a cached config the test settings are ignored and the tests would
+rebuild the `voltcart` database instead.
+
 ## Test accounts
 
 Seeded passwords follow the site password rules (8–64 characters, upper-case, lower-case, number, symbol, and no common weak words).
@@ -73,10 +90,10 @@ Seeded passwords follow the site password rules (8–64 characters, upper-case, 
 | Role | Full name | Email | Password |
 |---|---|---|---|
 | **Administrator** | Admin VoltCart | `admin@voltcart.vn` | `Sgn#Tech2026!` |
-| Member | Huỳnh Nhật Hòa | `bitmap1701@gmail.com` | `Hoa#Dev2026!` |
-| Member | Nguyễn Công Thành | `congthanhthcs@gmail.com` | `Thanh#Lead2026!` |
-| Member | Lê Hoàng Nam | `nam.le@gmail.com` | `Nam#Buy2026!` |
-| Member | Phạm Gia Huy | `huy.pham@gmail.com` | `Huy#Shop2026!` |
+| Member | Huỳnh Nhật Hòa | `hoa.member@example.com` | `Hoa#Dev2026!` |
+| Member | Nguyễn Công Thành | `thanh.member@example.com` | `Thanh#Lead2026!` |
+| Member | Lê Hoàng Nam | `nam.le@example.com` | `Nam#Buy2026!` |
+| Member | Phạm Gia Huy | `huy.pham@example.com` | `Huy#Shop2026!` |
 
 ## Sample coupon
 

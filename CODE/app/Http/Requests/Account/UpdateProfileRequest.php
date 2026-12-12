@@ -28,6 +28,13 @@ class UpdateProfileRequest extends FormRequest
             ],
             'phone' => ['nullable', 'regex:/^0[0-9]{9}$/'],
             'address' => ['nullable', 'string', 'max:255'],
+            // The email is the login name: changing it needs the password, not only an open session.
+            'current_password' => [
+                Rule::requiredIf(fn () => $this->input('email') !== $this->user()->email),
+                'nullable',
+                'string',
+                'current_password',
+            ],
         ];
     }
 
@@ -43,6 +50,8 @@ class UpdateProfileRequest extends FormRequest
             'email.unique' => 'Email này đã được sử dụng cho tài khoản khác.',
             'phone.regex' => 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0.',
             'address.max' => 'Địa chỉ giao hàng tối đa 255 ký tự.',
+            'current_password.required' => 'Vui lòng nhập mật khẩu hiện tại để đổi email.',
+            'current_password.current_password' => 'Mật khẩu hiện tại không đúng.',
         ];
     }
 

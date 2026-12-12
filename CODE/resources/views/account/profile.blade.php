@@ -105,6 +105,20 @@
                         @enderror
                     </div>
 
+                    <div class="form-group">
+                        <label for="current_password">Mật khẩu hiện tại</label>
+                        <input
+                            type="password"
+                            id="current_password"
+                            name="current_password"
+                            autocomplete="current-password"
+                            class="@error('current_password') is-invalid @enderror">
+                        <span class="field-hint">Chỉ cần khi đổi email.</span>
+                        @error('current_password')
+                            <span class="field-error">{{ $message }}</span>
+                        @enderror
+                    </div>
+
                     <div>
                         <button type="submit" class="btn-primary-account">Lưu thay đổi</button>
                     </div>

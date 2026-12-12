@@ -40,8 +40,11 @@ class LoginRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $email = $this->input('email');
+
+        // Only a string is tidied; anything else (e.g. an array) is left for the rules to refuse.
         $this->merge([
-            'email' => strtolower(trim((string) $this->input('email'))),
+            'email' => is_string($email) ? strtolower(trim($email)) : $email,
         ]);
     }
 

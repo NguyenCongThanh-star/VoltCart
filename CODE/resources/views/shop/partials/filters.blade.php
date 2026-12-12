@@ -2,6 +2,8 @@
     $selectedCategories = (array) request()->input('category', []);
     $selectedBrands = (array) request()->input('brand', []);
     $selectedRam = (array) request()->input('ram', []);
+    // Text of a query field; an array such as ?q[]=x is shown as empty instead of crashing the page.
+    $text = fn (string $key, string $default = '') => is_string($value = request($key)) ? $value : $default;
 @endphp
 
 <form
@@ -12,7 +14,7 @@
 >
     {{-- Giữ lại từ khóa tìm kiếm hiện tại --}}
     @if (request()->filled('q'))
-        <input type="hidden" name="q" value="{{ request('q') }}">
+        <input type="hidden" name="q" value="{{ $text('q') }}">
     @endif
 
     {{-- Giữ lại cách sắp xếp trên form mobile --}}
@@ -20,7 +22,7 @@
         <input
             type="hidden"
             name="sort"
-            value="{{ request('sort', 'newest') }}"
+            value="{{ $text('sort', 'newest') }}"
         >
     @endif
 
@@ -109,7 +111,7 @@
                     min="0"
                     step="1000"
                     placeholder="Giá thấp"
-                    value="{{ request('min_price') }}"
+                    value="{{ $text('min_price') }}"
                 >
             </div>
 
@@ -128,7 +130,7 @@
                     min="0"
                     step="1000"
                     placeholder="Giá cao"
-                    value="{{ request('max_price') }}"
+                    value="{{ $text('max_price') }}"
                 >
             </div>
         </div>

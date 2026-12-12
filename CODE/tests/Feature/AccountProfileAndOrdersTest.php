@@ -9,12 +9,12 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\OrderService;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AccountProfileAndOrdersTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     private function createMember(string $email, string $name = 'Test Member'): User
     {
@@ -99,8 +99,9 @@ class AccountProfileAndOrdersTest extends TestCase
             ->put('/account/profile', [
                 'name' => 'Member One Updated',
                 'email' => 'qa.profile.renamed@example.com',
-                'phone' => '0917 751 107',
+                'phone' => '0900 000 001',
                 'address' => '123 Nguyễn Văn Cừ, Quận 5, TP.HCM',
+                'current_password' => 'Tst#Member2026!',
             ])
             ->assertRedirect('/account/profile')
             ->assertSessionHas('status');
@@ -108,8 +109,28 @@ class AccountProfileAndOrdersTest extends TestCase
         $user->refresh();
         $this->assertSame('Member One Updated', $user->name);
         $this->assertSame('qa.profile.renamed@example.com', $user->email);
-        $this->assertSame('0917751107', $user->phone);
+        $this->assertSame('0900000001', $user->phone);
         $this->assertSame('123 Nguyễn Văn Cừ, Quận 5, TP.HCM', $user->address);
+    }
+
+    public function test_changing_email_needs_the_current_password(): void
+    {
+        $user = $this->createMember('qa.profile.pw@example.com');
+
+        // Same email: no password needed.
+        $this->actingAs($user)
+            ->put('/account/profile', ['name' => 'Renamed', 'email' => 'qa.profile.pw@example.com'])
+            ->assertSessionHasNoErrors();
+
+        // New email without, or with a wrong, current password: refused.
+        $this->actingAs($user)
+            ->put('/account/profile', ['name' => 'Renamed', 'email' => 'qa.profile.new@example.com'])
+            ->assertSessionHasErrors('current_password');
+        $this->actingAs($user)
+            ->put('/account/profile', ['name' => 'Renamed', 'email' => 'qa.profile.new@example.com', 'current_password' => 'Wrong#Pass2026!'])
+            ->assertSessionHasErrors('current_password');
+
+        $this->assertSame('qa.profile.pw@example.com', $user->fresh()->email);
     }
 
     public function test_profile_update_validates_duplicate_email_and_bad_phone(): void

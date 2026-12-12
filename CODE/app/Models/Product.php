@@ -86,6 +86,15 @@ class Product extends Model
         return $query->where('status', self::STATUS_ACTIVE);
     }
 
+    /**
+     * Shown and sold in the shop: the product is active and so is its category,
+     * the same rule as scopeVisible() + ProductController (load "category" first for many products).
+     */
+    public function isVisible(): bool
+    {
+        return $this->status === self::STATUS_ACTIVE && $this->category->is_active;
+    }
+
     public function isInStock(): bool
     {
         return $this->stock > 0;

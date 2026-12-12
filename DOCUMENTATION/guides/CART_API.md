@@ -145,10 +145,13 @@ Lines with a `problem` are not added to `subtotal`, and checkout is not possible
 | `GET /checkout/confirmation` | `shop/order-confirmation.blade.php` | `$order` (with `items`), `$bankTransfer` |
 | Every layout | `layouts/*.blade.php` | `$cartCount`: the number on the cart icon when the page loads |
 
-**Checkout form** posts to `POST /checkout` (route `checkout.store`) with: `customer_name`, `customer_email`, `customer_phone`, `shipping_address`, `payment_method` (`cod` or `bank_transfer`), plus `@csrf`.
+**Checkout form** posts to `POST /checkout` (route `checkout.store`) with: `customer_name`, `customer_email`, `customer_phone`, `shipping_address`, `payment_method` (`cod` or `bank_transfer`), `expected_total` (hidden: `<input type="hidden" name="expected_total" value="{{ $cart['total'] }}">`), plus `@csrf`.
+If a price changed after the page was opened, the order is refused and the customer goes back to the cart with the message in `session('error')`.
 Inputs use `old('customer_name', $prefill['customer_name'])` to keep the data after a validation error.
+Disable the submit button after the first click (`form.addEventListener('submit', () => button.disabled = true)`), so a double click sends one order.
 
 **Confirmation page:**
+- Shown once, right after the order: reloading it goes to the home page, so the next person on a shared computer cannot see the buyer's details.
 - Subtotal and total: `$order->subtotal()`, `$order->total()`.
 - Each line: `$item->product_name`, `$item->unit_price`, `$item->quantity`, `$item->lineTotal()`.
 - When `$order->payment_method === 'bank_transfer'`: show `$bankTransfer['bank_name']`, `account_number`, `account_name`, with the transfer note `$order->code`. Payment is simulated; no real money is involved.

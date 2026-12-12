@@ -28,5 +28,6 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'admin'])
     ->group(function () {
-        // administrator routes
+        // Where LoginController sends an administrator. Placeholder until the dashboard (Q-02) is built.
+        Route::view('/', 'admin.dashboard')->name('dashboard');
     });

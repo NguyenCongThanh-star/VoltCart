@@ -21,7 +21,7 @@ class ProfileController extends Controller
     /** PUT /account/profile (C-08) */
     public function update(UpdateProfileRequest $request): RedirectResponse
     {
-        $request->user()->update($request->validated());
+        $request->user()->update($request->safe()->except('current_password'));
 
         return redirect()
             ->route('account.profile.edit')
