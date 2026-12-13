@@ -35,9 +35,7 @@ class ProductController extends Controller
         'price-desc' => 'Price: high to low',
     ];
 
-    public function __construct(private readonly PricingService $pricing)
-    {
-    }
+    public function __construct(private readonly PricingService $pricing) {}
 
     /** GET /products?q=&category[]=&brand[]=&ram[]=&min_price=&max_price=&sort=&page= (category and brand are slugs) */
     public function index(Request $request): View
@@ -54,9 +52,9 @@ class ProductController extends Controller
             'max_price' => ['nullable', 'integer', 'min:0'],
             'sort' => ['nullable', 'in:'.implode(',', array_keys(self::SORTS))],
         ], [
-            'min_price.integer' => 'The lowest price must be a whole number.',
-            'max_price.integer' => 'The highest price must be a whole number.',
-            'sort.in' => 'Unknown sort order.',
+            'min_price.integer' => 'Giá thấp nhất phải là số nguyên.',
+            'max_price.integer' => 'Giá cao nhất phải là số nguyên.',
+            'sort.in' => 'Cách sắp xếp không hợp lệ.',
         ]);
 
         // The lowest price cannot be above the highest price (SQ-02).
@@ -64,7 +62,7 @@ class ProductController extends Controller
             $min = $request->query('min_price');
             $max = $request->query('max_price');
             if (is_numeric($min) && is_numeric($max) && (int) $min > (int) $max) {
-                $v->errors()->add('min_price', 'The lowest price cannot be higher than the highest price.');
+                $v->errors()->add('min_price', 'Giá thấp nhất không được vượt quá giá cao nhất.');
             }
         });
 
@@ -86,8 +84,13 @@ class ProductController extends Controller
 
         $products->getCollection()->each(fn (Product $p) => $this->addPrice($p, $user));
 
+        // Quick brand choices depend only on the category, not the selected brands.
+        $categoryProducts = $this->search(array_intersect_key($filters, ['category' => true]), $priceColumn);
+
         return view('shop.products.index', [
             'products' => $products,
+            'quickBrandIds' => $categoryProducts->reorder()->distinct()->pluck('brand_id'),
+            'priceCeiling' => max(100000, ceil($this->visibleProducts()->max($priceColumn) / 100000) * 100000),
             'filters' => $filters + ['sort' => 'newest'],
             'categories' => $this->activeCategories(),
             // Only brands that have products on show, so no filter option gives an empty list.

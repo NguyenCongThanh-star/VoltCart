@@ -14,6 +14,7 @@
         <span>Thanh toán</span>
     </nav>
 
+    <x-purchase-steps :step="2" />
     <h1 class="checkout-title">Thanh toán</h1>
 
     @foreach ($notices as $notice)
@@ -116,8 +117,8 @@
                             name="customer_phone"
                             value="{{ old('customer_phone', $prefill['customer_phone']) }}"
                             placeholder="Nhập số điện thoại"
-                            pattern="0[0-9]{9}"
-                            maxlength="10"
+                            pattern="0(\s*[0-9]){9}"
+                            maxlength="19"
                             inputmode="numeric"
                             autocomplete="tel"
                             title="Số điện thoại gồm 10 chữ số và bắt đầu bằng 0"
@@ -329,6 +330,20 @@
 <script>
     const checkoutForm = document.getElementById('checkout-form');
     const orderButton = document.getElementById('place-order-button');
+
+    // Keep the server's field errors connected to the corresponding inputs.
+    checkoutForm.querySelectorAll('.checkout-field .checkout-error').forEach(error => {
+        const field = error.parentElement.querySelector('input, textarea');
+        error.id = field.id + '-error';
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', error.id);
+        field.addEventListener('input', () => {
+            field.removeAttribute('aria-invalid');
+            field.removeAttribute('aria-describedby');
+            error.hidden = true;
+        }, { once: true });
+    });
+    checkoutForm.querySelector('[aria-invalid]')?.focus();
 
     let isSubmitting = false;
 

@@ -16,7 +16,7 @@
     <div class="auth-card">
 
         <div class="auth-heading">
-            <span class="auth-logo">⚡</span>
+            <x-brand-icon class="auth-logo" />
             <h1>Đăng nhập</h1>
             <p>Chào mừng bạn trở lại VoltCart</p>
         </div>

@@ -6,6 +6,8 @@
 
 <section class="site-container confirmation-page">
 
+    <x-purchase-steps :step="3" />
+
     <div class="confirmation-header">
 
         <div class="confirmation-icon">
@@ -22,7 +24,7 @@
         </div>
 
         <p>
-            Đơn hàng của bạn đã được tiếp nhận.
+            Hãy lưu mã đơn hàng để tra cứu khi cần hỗ trợ.
         </p>
 
     </div>

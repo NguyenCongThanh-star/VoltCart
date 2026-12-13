@@ -16,7 +16,7 @@
     <div class="auth-card register-card">
 
         <div class="auth-heading">
-            <span class="auth-logo">⚡</span>
+            <x-brand-icon class="auth-logo" />
             <h1>Tạo tài khoản</h1>
             <p>Trở thành thành viên của VoltCart</p>
         </div>
