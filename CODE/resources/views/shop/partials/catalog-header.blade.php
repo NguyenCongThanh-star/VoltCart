@@ -15,7 +15,7 @@
     </div>
     <div class="catalog-art" aria-hidden="true">
         @if ($art === 'laptops')
-            <img class="art-legion" src="{{ asset('images/legion-r7000p-koi.png') }}" alt="">
+            <img class="art-legion" src="{{ asset('images/legion-r7000p-koi.webp') }}" alt="">
         @else
             @if ($art === 'all')
                 <img class="art-laptop" src="{{ asset('images/categories/laptops.webp') }}" alt="">

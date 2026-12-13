@@ -8,7 +8,7 @@
     <section class="banner" aria-labelledby="banner-title">
         <div class="site-container banner-inner">
             <div class="banner-art">
-                <img src="{{ asset('images/legion-r7000p-koi.png') }}" width="1536" height="1024"
+                <img src="{{ asset('images/legion-r7000p-koi.webp') }}" width="1536" height="1024"
                      fetchpriority="high" alt="Minh họa Lenovo Legion 5 R7000P với tranh cá koi vượt sóng">
             </div>
             <div class="banner-content">

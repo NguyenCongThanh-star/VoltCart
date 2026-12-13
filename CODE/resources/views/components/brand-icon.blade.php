@@ -1,1 +1,1 @@
-<img src="{{ asset('images/voltcart-avatar-blue.png') }}" alt="" {{ $attributes }}>
+<img src="{{ asset('images/voltcart-avatar-blue.webp') }}" alt="" {{ $attributes }}>

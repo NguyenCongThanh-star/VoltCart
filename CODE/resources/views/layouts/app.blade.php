@@ -10,8 +10,8 @@
     <meta name="description" content="VoltCart - cửa hàng điện thoại, laptop và phụ kiện công nghệ.">
 
     <title>@yield('title', 'VoltCart - Technology for Everyone')</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/voltcart-avatar-blue.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/voltcart-avatar-blue.png') }}">
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('images/voltcart-64.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/voltcart-180.png') }}">
 
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/storefront.css') }}">
@@ -63,7 +63,7 @@
                     type="search"
                     name="q"
                     value="{{ is_string(request('q')) ? request('q') : '' }}"
-                    placeholder="Bạn cần tìm điện thoại, laptop...?"
+                    placeholder="Tìm sản phẩm, hãng…"
                     aria-label="Tìm kiếm sản phẩm"
                 >
 
@@ -151,7 +151,7 @@
                    'is-active' => request()->routeIs('products.index')
                    && empty($activeCategories)
                ])>
-                <x-shop-icon name="grid" /> Tất cả sản phẩm
+                <x-shop-icon name="grid" /> <span>Tất cả<span class="nav-products-label"> sản phẩm</span></span>
             </a>
 
         </div>
