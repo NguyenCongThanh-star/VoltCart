@@ -30,9 +30,9 @@ class ProductController extends Controller
 
     /** Values of the "sort" parameter (the <select> in the list view). */
     public const SORTS = [
-        'newest' => 'Newest',
-        'price-asc' => 'Price: low to high',
-        'price-desc' => 'Price: high to low',
+        'newest' => 'Mới nhất',
+        'price-asc' => 'Giá thấp đến cao',
+        'price-desc' => 'Giá cao đến thấp',
     ];
 
     public function __construct(private readonly PricingService $pricing) {}

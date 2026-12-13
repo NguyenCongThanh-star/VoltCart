@@ -42,8 +42,8 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.unique' => 'This email is already registered.',
-            'phone.regex' => 'The phone number must have 10 digits and start with 0.',
+            'email.unique' => 'Email này đã được đăng ký.',
+            'phone.regex' => 'Số điện thoại cần có 10 chữ số và bắt đầu bằng 0.',
         ];
     }
 
