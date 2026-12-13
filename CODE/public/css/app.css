@@ -2311,6 +2311,21 @@ textarea.form-control {
     white-space: nowrap;
 }
 
+.admin-return-link {
+    background: var(--brand);
+    border-radius: 999px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 12px;
+    white-space: nowrap;
+}
+
+.admin-return-link:hover {
+    background: var(--brand-hover);
+    color: #fff;
+}
+
 .logout-form {
     margin: 0;
 }

@@ -32,7 +32,12 @@
             <span>VoltCart - Technology for Everyone</span>
 
             <div>
-                <a href="{{ auth()->check() ? route('account.profile.edit') : route('login') }}">
+                {{-- An administrator's account page is the admin area, not the customer profile. --}}
+                <a href="{{ match (true) {
+                    ! auth()->check() => route('login'),
+                    auth()->user()->isAdmin() => route('admin.dashboard'),
+                    default => route('account.profile.edit'),
+                } }}">
                     Tài khoản
                 </a>
 
@@ -79,7 +84,14 @@
 
                     <div class="header-account">
 
-                        <a href="{{ route('account.profile.edit') }}"
+                        {{-- Administrators who open the shop get a way back to /admin. --}}
+                        @if (auth()->user()->isAdmin())
+                            <a href="{{ route('admin.dashboard') }}" class="admin-return-link">
+                                Trang quản trị
+                            </a>
+                        @endif
+
+                        <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('account.profile.edit') }}"
                            class="account-name"
                            title="{{ auth()->user()->name }}">
 

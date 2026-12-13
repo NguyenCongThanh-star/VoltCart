@@ -96,4 +96,21 @@ class LoginTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_an_administrator_in_the_shop_has_a_link_back_to_the_admin_area(): void
+    {
+        $admin = $this->makeMember(['email' => 'admin.shop@example.com'], role: User::ROLE_ADMIN);
+        $member = $this->makeMember(['email' => 'member.shop@example.com']);
+
+        $this->actingAs($admin)->get('/')
+            ->assertOk()
+            ->assertSee('Trang quản trị')
+            ->assertSee('href="'.route('admin.dashboard').'"', false)
+            ->assertDontSee('href="'.route('account.profile.edit').'"', false);
+
+        $this->actingAs($member)->get('/')
+            ->assertOk()
+            ->assertDontSee('Trang quản trị')
+            ->assertSee('href="'.route('account.profile.edit').'"', false);
+    }
 }
