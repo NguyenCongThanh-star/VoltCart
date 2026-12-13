@@ -3,6 +3,7 @@
 use App\Http\Controllers\Shop\CartController;
 use App\Http\Controllers\Shop\CheckoutController;
 use App\Http\Controllers\Shop\HomeController;
+use App\Http\Controllers\Shop\OrderLookupController;
 use App\Http\Controllers\Shop\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,8 +27,12 @@ use Illuminate\Support\Facades\Route;
 |   GET    /checkout                checkout form                   (C-12, C-14)
 |   POST   /checkout                place the order                 (C-15)
 |   GET    /checkout/confirmation   order placed page               (C-16)
+|   GET    /order-lookup            guest order lookup form         (M-01)
+|   POST   /order-lookup            find the order (5 wrong a min.) (M-01)
+|   GET    /order-lookup/result     the order found, shown once     (M-01)
 |
 | The JSON of the cart API is described in DOCUMENTATION/guides/CART_API.md.
+| The order lookup pages are described in DOCUMENTATION/guides/ORDER_LOOKUP.md.
 | The variables of the product pages are listed in DOCUMENTATION/guides/PRODUCT_PAGES.md.
 */
 
@@ -49,4 +54,10 @@ Route::prefix('checkout')->name('checkout.')->controller(CheckoutController::cla
     Route::get('/', 'create')->name('create');
     Route::post('/', 'store')->name('store');
     Route::get('/confirmation', 'confirmation')->name('confirmation');
+});
+
+Route::prefix('order-lookup')->name('order-lookup.')->controller(OrderLookupController::class)->group(function () {
+    Route::get('/', 'create')->name('create');
+    Route::post('/', 'store')->name('store');
+    Route::get('/result', 'show')->name('show');
 });
