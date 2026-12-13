@@ -482,3 +482,8 @@
         scroll-margin-block: 80px;
     }
 }
+
+/* M-01 guest order lookup (shop/order-lookup) */
+.lookup-card { max-width: 560px; margin: 0 auto; }
+.lookup-note { margin-top: 20px; }
+.lookup-actions { margin-top: 16px; }
