@@ -287,3 +287,21 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Dashboard (Q-02) and reports (Q-11, M-03) */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.stat-card { background: #fff; border: 1px solid #e3e8ef; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.stat-card span { color: #5b6b80; font-size: 14px; }
+.stat-card strong { font-size: 26px; }
+.stat-card .stat-small { font-size: 18px; }
+.stat-card a, .stat-card small { font-size: 13px; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }
+.card-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.card-heading h2 { font-size: 17px; margin: 0; }
+.revenue-bar-cell { width: 30%; }
+.revenue-bar { display: block; height: 10px; min-width: 2px; border-radius: 5px; background: #0b72d9; }
+.admin-toolbar label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5b6b80; }
+@media (max-width: 640px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .revenue-bar-cell { display: none; }
+}
