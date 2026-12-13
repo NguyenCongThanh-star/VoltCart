@@ -52,9 +52,9 @@ class ProductController extends Controller
             'max_price' => ['nullable', 'integer', 'min:0'],
             'sort' => ['nullable', 'in:'.implode(',', array_keys(self::SORTS))],
         ], [
-            'min_price.integer' => 'The lowest price must be a whole number.',
-            'max_price.integer' => 'The highest price must be a whole number.',
-            'sort.in' => 'Unknown sort order.',
+            'min_price.integer' => 'Giá thấp nhất phải là số nguyên.',
+            'max_price.integer' => 'Giá cao nhất phải là số nguyên.',
+            'sort.in' => 'Cách sắp xếp không hợp lệ.',
         ]);
 
         // The lowest price cannot be above the highest price (SQ-02).
@@ -62,7 +62,7 @@ class ProductController extends Controller
             $min = $request->query('min_price');
             $max = $request->query('max_price');
             if (is_numeric($min) && is_numeric($max) && (int) $min > (int) $max) {
-                $v->errors()->add('min_price', 'The lowest price cannot be higher than the highest price.');
+                $v->errors()->add('min_price', 'Giá thấp nhất không được vượt quá giá cao nhất.');
             }
         });
 

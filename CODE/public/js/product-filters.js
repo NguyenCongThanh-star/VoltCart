@@ -46,10 +46,12 @@
             const page = new DOMParser().parseFromString(await response.text(), 'text/html');
             if (request.signal.aborted) return;
             const next = page.querySelector('#product-results');
-            const rail = header.querySelector('.brand-rail');
-            const scroll = rail.scrollLeft;
-            header.replaceChildren(...page.querySelector('#catalog-header').children);
-            header.querySelector('.brand-rail').scrollLeft = scroll;
+            const nextHeader = page.querySelector('#catalog-header');
+            if (!header.isEqualNode(nextHeader)) {
+                const scroll = header.querySelector('.brand-rail').scrollLeft;
+                header.replaceChildren(...nextHeader.childNodes);
+                header.querySelector('.brand-rail').scrollLeft = scroll;
+            }
             count.textContent = page.querySelector('#product-count').textContent;
             results.replaceChildren(...next.children);
             results.querySelectorAll('[data-clear]').forEach(labelClearButton);
@@ -58,7 +60,8 @@
             // Keep the header search and category highlight in sync.
             document.querySelector('.search-form input').value = form.elements.q.value;
             const nav = document.querySelector('.nav-content');
-            nav.replaceChildren(...page.querySelector('.nav-content').children);
+            const nextNav = page.querySelector('.nav-content');
+            if (!nav.isEqualNode(nextNav)) nav.replaceChildren(...nextNav.childNodes);
         } catch (error) {
             if (!request.signal.aborted) location.assign(url);
         } finally {

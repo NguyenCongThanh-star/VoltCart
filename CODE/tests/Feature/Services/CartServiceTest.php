@@ -268,7 +268,9 @@ class CartServiceTest extends TestCase
         $result = $this->carts->summary($cart->fresh(), null);
 
         $this->assertSame('COUPON_REMOVED', $result['notices'][0]['code']);
-        $this->assertStringContainsString('no longer active', $result['notices'][0]['message']);
+        $this->assertStringContainsString('không còn hiệu lực', $result['notices'][0]['message']);
+        $this->assertNull($result['cart']['coupon']);
+        $this->assertNull($cart->fresh()->coupon_id);
     }
 
     // --- Guest cart merge on login (R-31) -----------------------------------

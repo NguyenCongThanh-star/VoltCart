@@ -32,7 +32,7 @@ class CouponService
         if (! $coupon) {
             throw new BusinessRuleException(
                 'COUPON_INVALID',
-                'This coupon code does not exist or is no longer active.',
+                'Mã giảm giá không tồn tại hoặc đã hết hiệu lực.',
                 'code',
             );
         }
@@ -41,7 +41,7 @@ class CouponService
             throw new BusinessRuleException(
                 'COUPON_MIN_NOT_MET',
                 sprintf(
-                    '%s needs a subtotal of at least %s VND. Add %s VND more to use it.',
+                    'Mã %s áp dụng cho đơn từ %s ₫. Mua thêm %s ₫ để dùng mã.',
                     $coupon->code,
                     self::vnd($coupon->min_order_amount),
                     self::vnd($coupon->min_order_amount - $subtotal),
@@ -69,9 +69,9 @@ class CouponService
         return min($coupon->discount_amount, $subtotal);
     }
 
-    /** 3000000 -> "3,000,000" */
+    /** 3000000 -> "3.000.000" */
     public static function vnd(int $amount): string
     {
-        return number_format($amount, 0, '.', ',');
+        return number_format($amount, 0, ',', '.');
     }
 }

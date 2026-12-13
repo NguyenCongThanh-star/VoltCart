@@ -42,6 +42,8 @@
                         <button
                             type="button"
                             class="detail-thumbnail"
+                            aria-label="Xem ảnh {{ $loop->iteration }} của {{ $product->name }}"
+                            aria-pressed="{{ asset('storage/' . $image->path) === $product->image_url ? 'true' : 'false' }}"
                             data-image="{{ asset('storage/' . $image->path) }}"
                         >
                             <img
@@ -142,8 +144,7 @@
                     type="button"
                     class="btn btn-primary btn-block"
                     id="add-to-cart"
-                    data-product-id="{{ $product->id }}"
-                    data-url="{{ route('cart.items.store') }}"
+                    data-id="{{ $product->id }}"
                     @disabled($product->stock <= 0)
                 >
                     {{ $product->stock > 0
@@ -158,7 +159,7 @@
 
             </div>
 
-            <div id="cart-message" role="status" hidden></div>
+            <div id="cart-message" role="status" data-url="{{ route('cart.items.store') }}" hidden></div>
 
         </div>
 
@@ -206,96 +207,11 @@
             const mainImage = document.getElementById('main-product-image');
             mainImage.src = button.dataset.image;
             mainImage.alt = button.querySelector('img').alt;
+            document.querySelectorAll('.detail-thumbnail').forEach(item =>
+                item.setAttribute('aria-pressed', String(item === button))
+            );
         });
     });
-
-    const addButton = document.getElementById('add-to-cart');
-    const cartMessage = document.getElementById('cart-message');
-
-    function showCartMessage(message, success) {
-        cartMessage.hidden = false;
-        cartMessage.textContent = message;
-        cartMessage.className = success
-            ? 'alert alert-success'
-            : 'alert alert-danger';
-    }
-
-    addButton.addEventListener('click', async () => {
-        addButton.disabled = true;
-        addButton.textContent = 'Đang thêm...';
-
-        let unavailable = false;
-
-        try {
-            const response = await fetch(addButton.dataset.url, {
-                method: 'POST',
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector(
-                        'meta[name="csrf-token"]'
-                    ).content
-                },
-                body: JSON.stringify({
-                    product_id: Number(addButton.dataset.productId),
-                    quantity: 1
-                })
-            });
-
-            if (response.status === 419) {
-                alert('Phiên làm việc đã hết hạn.');
-                window.location.reload();
-                return;
-            }
-
-            if (response.status >= 500) {
-                throw new Error('Server error');
-            }
-
-            const data = await response.json();
-
-            if (data.cart) {
-                const cartCount = document.getElementById('cart-count');
-
-                if (cartCount) {
-                    cartCount.textContent = data.cart.count;
-                }
-            }
-
-            if (response.ok && data.ok) {
-                showCartMessage(
-                    'Đã thêm sản phẩm vào giỏ hàng.',
-                    true
-                );
-            } else {
-                showCartMessage(
-                    data.message || 'Không thể thêm sản phẩm.',
-                    false
-                );
-
-                unavailable = data.code === 'PRODUCT_UNAVAILABLE';
-            }
-
-            if (Array.isArray(data.notices)) {
-                data.notices.forEach(notice => {
-                    const line = document.createElement('p');
-                    line.textContent = notice.message;
-                    line.className = 'cart-notice';
-                    cartMessage.appendChild(line);
-                });
-            }
-
-        } catch (error) {
-            showCartMessage(
-                'Không thể kết nối máy chủ. Vui lòng thử lại.',
-                false
-            );
-        } finally {
-            addButton.disabled = unavailable;
-            addButton.textContent = unavailable
-                ? 'Sản phẩm không khả dụng'
-                : 'Thêm vào giỏ hàng';
-        }
-    });
 </script>
+<script src="{{ asset('js/quick-cart.js') }}" defer></script>
 @endpush
