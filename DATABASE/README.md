@@ -2,9 +2,9 @@
 
 | File | Content |
 |---|---|
-| [`ERD.md`](ERD.md) | Database design: 11 tables, relationships, constraints, BCNF keys and dependencies |
+| [`ERD.md`](ERD.md) | Database design: 13 tables, relationships, constraints, BCNF keys and dependencies |
 | [`schema.sql`](schema.sql) | MySQL schema exported from the Laravel migrations |
-| `sample-database-data.sql` | Sample data for testing and the demo (to be added) |
+| [`sample-database-data.sql`](sample-database-data.sql) | Full database with the sample data (40 products, 15 orders, 5 accounts, 1 coupon, 1 chat), exported after `php artisan migrate:fresh --seed` |
 
 The ERD diagram is in `DOCUMENTATION/analysis/diagrams/erd/ERD-database.pdf`.
 
@@ -17,3 +17,11 @@ mysql -u root voltcart < DATABASE/schema.sql
 ```
 
 After changing a migration, export `schema.sql` again so the two stay the same.
+
+To load the sample data without Laravel, into an empty database:
+
+```
+mysql -u root voltcart < DATABASE/sample-database-data.sql
+```
+
+The sample accounts and passwords are listed in `DOCUMENTATION/SETUP.md`.

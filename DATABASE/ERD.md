@@ -5,7 +5,7 @@
 - DBMS: MySQL 8.4, InnoDB, `utf8mb4_unicode_ci`
 
 The store sells one product category (consumer electronics: phones, laptops, accessories).
-There are 11 application tables.
+There are 13 application tables.
 All money is stored as whole Vietnamese dong in `BIGINT UNSIGNED` columns, so there is no rounding.
 
 ## 1. Tables at a glance
@@ -23,6 +23,8 @@ All money is stored as whole Vietnamese dong in `BIGINT UNSIGNED` columns, so th
 | `cart_items` | A product and quantity in a cart | Belongs to a `cart` and a `product` |
 | `orders` | A placed order, by a member or a guest | Has many `order_items`; may use one `coupon` |
 | `order_items` | A product line of an order, with name and price copied at purchase | Belongs to an `order` and a `product` |
+| `conversations` | The chat thread between one member and the shop (M-13) | Belongs to a `user`; has many `messages` |
+| `messages` | One chat message from the member or an administrator | Belongs to a `conversation` and to the `user` who sent it |
 
 ## 2. Relationships
 
@@ -40,6 +42,9 @@ All money is stored as whole Vietnamese dong in `BIGINT UNSIGNED` columns, so th
 | Coupon → carts | 1 : N | `carts.coupon_id` | Set null |
 | Cart → cart items | 1 : N | `cart_items.cart_id` | Cascade |
 | Product → cart items | 1 : N | `cart_items.product_id` | Cascade |
+| User → conversation | 1 : 0..1 | `conversations.user_id` (unique) | Cascade |
+| Conversation → messages | 1 : N | `messages.conversation_id` | Cascade |
+| User → sent messages | 1 : N | `messages.sender_id` | **Restrict**: keeps the chat history |
 
 The Restrict rules carry out the requirement "prevent invalid operations, such as deleting a product
 used in an existing order". The administrator hides the product (`status = 'hidden'`) or locks the
@@ -158,6 +163,28 @@ When a guest logs in, the guest cart is merged into the member cart.
 UK (`cart_id`, `product_id`): a product appears once per cart; adding it again increases the quantity.
 No price is stored: the cart always shows the current guest or member price.
 
+### conversations
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | bigint | PK |
+| `user_id` | bigint | FK → `users.id`, UK: a member has one conversation with the shop |
+| `last_message_at` | datetime | Time of the newest message; null until the first message. Orders the admin inbox |
+
+The conversation is created when the member sends their first message, not when they open the chat box.
+
+### messages
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | bigint | PK |
+| `conversation_id` | bigint | FK → `conversations.id` |
+| `sender_id` | bigint | FK → `users.id`: the member or an administrator |
+| `body` | text | 1 to 1,000 characters, plain text |
+| `is_read` | boolean | Set when the other side has seen the message |
+
+Index (`conversation_id`, `id`): the chat box asks for messages newer than the last id it shows.
+
 ### orders
 
 | Column | Type | Notes |
@@ -241,6 +268,8 @@ determinant is a candidate key (BCNF).
 | `cart_items` | `id`, (`cart_id`, `product_id`) | (`cart_id`, `product_id`) → `quantity` |
 | `orders` | `id`, `code` | `id` → all columns; `code` → `id` |
 | `order_items` | `id`, (`order_id`, `product_id`) | (`order_id`, `product_id`) → `product_name`, `unit_price`, `quantity` |
+| `conversations` | `id`, `user_id` | `id` → all columns; `user_id` → `id` |
+| `messages` | `id` | `id` → all columns |
 
 Dependencies that would break BCNF and how the design avoids them:
 
@@ -253,11 +282,12 @@ Dependencies that would break BCNF and how the design avoids them:
 | `coupon_id` → `discount` in `orders` | Not a dependency: the discount is copied at purchase and is limited by the subtotal; the coupon may change later |
 | `order_id` → subtotal or total | Not stored: calculated from `order_items`, `discount` and `shipping_fee` |
 
-## 6. Planned for week 7
+## 6. Derived values that are not stored
 
-The ERD also shows `conversations` and `messages` for the customer chat feature, approved by the
-instructor at session 04. These two tables are not in `schema.sql` yet; they will be added with the
-chat migration.
+| Value | Where it comes from |
+|---|---|
+| Unread count in the admin inbox | Messages of the member with `is_read = false` |
+| Revenue in the dashboard and report | Completed orders: sum of `order_items` − `discount` + `shipping_fee` |
 
 ## 7. Laravel framework tables
 

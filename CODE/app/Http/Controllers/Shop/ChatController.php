@@ -18,11 +18,13 @@ class ChatController extends Controller
     {
         $data = $request->validate(['after_id' => ['sometimes', 'integer', 'min:0']]);
         $viewer = $request->user();
-        $conversation ??= $this->chat->conversationFor($viewer);
+        $conversation ??= $this->chat->existingConversationFor($viewer);
 
         return response()->json([
             'ok' => true,
-            'messages' => $this->chat->messages($viewer, $conversation, (int) ($data['after_id'] ?? 0)),
+            'messages' => $conversation
+                ? $this->chat->messages($viewer, $conversation, (int) ($data['after_id'] ?? 0))
+                : [],
         ]);
     }
 
@@ -34,7 +36,7 @@ class ChatController extends Controller
 
         return response()->json([
             'ok' => true,
-            'message' => $message->refresh()->load('sender:id,name,role'),
+            'message' => $message->refresh()->load($this->chat->senderColumns($sender)),
         ], 201);
     }
 
@@ -42,11 +44,11 @@ class ChatController extends Controller
     {
         $data = $request->validate(['through_id' => ['required', 'integer', 'min:1']]);
         $viewer = $request->user();
-        $conversation ??= $this->chat->conversationFor($viewer);
+        $conversation ??= $this->chat->existingConversationFor($viewer);
 
         return response()->json([
             'ok' => true,
-            'updated' => $this->chat->markAsRead($viewer, $conversation, (int) $data['through_id']),
+            'updated' => $conversation ? $this->chat->markAsRead($viewer, $conversation, (int) $data['through_id']) : 0,
         ]);
     }
 }

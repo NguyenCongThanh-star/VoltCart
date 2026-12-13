@@ -19,9 +19,30 @@ Student IDs and detailed responsibilities: [DOCUMENTATION/STUDENT_INFO.md](DOCUM
 
 ## Tech stack
 
-- PHP 8.2 + Laravel 11
+- PHP 8.2 or newer (tested on 8.3) + Laravel 11
 - Hand-written HTML5 + CSS3 in Blade templates, vanilla JavaScript (`fetch`) for AJAX
 - MySQL 8
+
+## Features
+
+**Guests and members**
+- Home page, product list by category with search, filters and sorting, product page with images and specifications
+- Member price shown everywhere once logged in (lower than the guest price)
+- Cart with AJAX: add, change quantity, remove, stock check, coupon code
+- Checkout for guests and members, shipping fee, simulated payment (cash on delivery or bank transfer), order confirmation
+- Members: register, log in, profile, order history with the current status
+- Guests: order lookup by order code and email (M-01)
+- Members: chat with the shop (M-13)
+
+**Administrators** (`/admin`)
+- Dashboard: orders, revenue, customers, products, revenue of the last 7 days
+- Revenue report for any date range, by day, week or month (completed orders only)
+- Products with images, guest and member prices, stock and status; categories
+- Orders: search, details, status changes; customers and account locking; coupons
+- Products running low (M-03); chat inbox
+
+**Security**: CSRF on every form, request limits on login, sign-up, coupon, order lookup and chat,
+admin pages for administrators only, error pages without server details.
 
 ## Repository structure
 
@@ -46,6 +67,9 @@ VoltCart/
 | Add a new page or feature | [DOCUMENTATION/guides/HOW_TO_ADD_FEATURE.md](DOCUMENTATION/guides/HOW_TO_ADD_FEATURE.md) |
 | Know who is in the team and who does what | [DOCUMENTATION/STUDENT_INFO.md](DOCUMENTATION/STUDENT_INFO.md) |
 | Read the checkpoint reports | [DOCUMENTATION/checkpoints/](DOCUMENTATION/checkpoints/) |
+| Read the final report | [DOCUMENTATION/FINAL_REPORT.pdf](DOCUMENTATION/FINAL_REPORT.pdf) |
+| See the test cases | [DOCUMENTATION/TEST_CASES.xlsx](DOCUMENTATION/TEST_CASES.xlsx) |
+| Watch the demo video | [VIDEO/DEMO_LINK.txt](VIDEO/DEMO_LINK.txt) |
 
 ## Code organisation
 
@@ -59,9 +83,18 @@ The application is split into three areas. Controllers, views and routes use the
 
 Business rules (pricing, stock, coupons, order status) are written once in `app/Services`.
 
+## Running the tests
+
+```
+cd CODE
+php artisan test
+```
+
+The tests use a separate MySQL database, `voltcart_testing` (see `DOCUMENTATION/SETUP.md`).
+
 ## Workflow
 
-- `main`: stable code, only updated through pull requests.
+- `main`: stable code, updated at each checkpoint (tags `cp2`, `v1.0`).
 - `develop`: integration branch.
 - `feature/<name>`: one branch per task (e.g. `feature/cart-ajax`), merged into `develop` via a pull request reviewed by another member.
 - Each member commits their own work with their own GitHub account.

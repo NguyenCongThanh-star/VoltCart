@@ -14,11 +14,28 @@ use Illuminate\Support\Str;
 /** R-26 to R-30. The caller supplies the authenticated user. */
 class ChatService
 {
+    /**
+     * The member's conversation, created when they send their first message.
+     * createOrFirst: if two first messages arrive together, the second insert hits the unique
+     * user_id index and reads the row the first one created, instead of failing with a 500.
+     */
     public function conversationFor(User $member): Conversation
+    {
+        return $this->existingConversationFor($member) ?? $member->conversation()->createOrFirst();
+    }
+
+    /** Reading only: a member who never wrote has no conversation yet, and reading must not create one. */
+    public function existingConversationFor(User $member): ?Conversation
     {
         $this->requireRole($member, User::ROLE_CUSTOMER);
 
-        return $member->conversation()->firstOrCreate();
+        return $member->conversation()->first();
+    }
+
+    /** Members only see that a reply comes from the shop; the admin's account name stays private. */
+    public function senderColumns(User $viewer): string
+    {
+        return $viewer->isAdmin() ? 'sender:id,name,role' : 'sender:id,role';
     }
 
     public function sendMessage(User $sender, Conversation $conversation, string $body): Message
@@ -29,7 +46,7 @@ class ChatService
         if ($body === '' || Str::length($body) > Message::MAX_LENGTH) {
             throw new BusinessRuleException(
                 'INVALID_MESSAGE',
-                'Enter a message of 1 to '.Message::MAX_LENGTH.' characters.',
+                'Tin nhắn phải có từ 1 đến '.Message::MAX_LENGTH.' ký tự.',
                 'body',
             );
         }
@@ -53,7 +70,7 @@ class ChatService
         $this->authorizeAccess($viewer, $conversation);
 
         return $conversation->messages()
-            ->with('sender:id,name,role')
+            ->with($this->senderColumns($viewer))
             ->where('id', '>', $afterId)
             ->orderBy('id')
             ->get();
