@@ -1,6 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
-@section('title', 'Hộp thư khách hàng - VoltCart')
+@section('title', 'Hộp thư khách hàng')
+@section('heading', 'Hộp thư khách hàng')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/chat.css') }}">
@@ -8,9 +9,7 @@
 @endpush
 
 @section('content')
-    <section class="site-container inbox" data-url="{{ route('admin.chat.index') }}">
-        <a href="{{ route('admin.dashboard') }}">← Trang quản trị</a>
-        <h1>Hộp thư khách hàng</h1>
+    <section class="inbox" data-url="{{ route('admin.chat.index') }}">
         <div class="inbox-grid">
             <aside aria-label="Cuộc trò chuyện">
                 <div class="inbox-tools">
