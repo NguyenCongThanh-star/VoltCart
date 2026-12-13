@@ -27,6 +27,15 @@
             Hãy lưu mã đơn hàng để tra cứu khi cần hỗ trợ.
         </p>
 
+        {{-- M-01: a guest has no order history, so point to the lookup page. --}}
+        @if ($order->user_id === null)
+            <p>
+                Bạn có thể xem lại trạng thái đơn bất cứ lúc nào tại
+                <a href="{{ route('order-lookup.create') }}">Tra cứu đơn hàng</a>
+                bằng mã đơn và email {{ $order->customer_email }}.
+            </p>
+        @endif
+
     </div>
 
     <div class="checkout-layout">

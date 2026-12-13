@@ -22,9 +22,9 @@ and sees the order: status, items, prices, delivery details. Nothing can be chan
 
 | Page | URL | Route name | View |
 |---|---|---|---|
-| Form | `GET /order-lookup` | `order-lookup.create` | `shop/order-lookup/form.blade.php` (**not written yet**) |
+| Form | `GET /order-lookup` | `order-lookup.create` | `shop/order-lookup/form.blade.php` (written) |
 | Send the form | `POST /order-lookup` | `order-lookup.store` | none: redirects |
-| Result | `GET /order-lookup/result` | `order-lookup.show` | `shop/order-lookup/result.blade.php` (**not written yet**) |
+| Result | `GET /order-lookup/result` | `order-lookup.show` | `shop/order-lookup/result.blade.php` (written) |
 
 ## 3. The form: `shop/order-lookup/form.blade.php`
 
@@ -71,5 +71,4 @@ The page `account/orders/show.blade.php` (member order detail) shows the same th
 
 ## 6. After the views are written
 
-Add two tests to `OrderLookupTest.php`: the form page returns 200, and the result page after a lookup
-shows the order code and returns 200.
+The two pages are written (13/12) and covered by the last two tests in `OrderLookupTest.php`.

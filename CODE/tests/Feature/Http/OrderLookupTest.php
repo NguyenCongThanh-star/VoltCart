@@ -15,8 +15,7 @@ use Tests\TestCase;
 /**
  * Guest order lookup with order code + email (M-01).
  *
- * The form and result pages are Mẫn's views; until they exist these tests stop at the redirects
- * and the session, which is where the rules live.
+ * The rules are checked through the redirects and the session; the last tests render the two pages.
  */
 class OrderLookupTest extends TestCase
 {
@@ -123,6 +122,30 @@ class OrderLookupTest extends TestCase
 
     public function test_result_page_without_a_lookup_goes_back_to_the_form(): void
     {
+        $this->get('/order-lookup/result')->assertRedirect(route('order-lookup.create'));
+    }
+
+    public function test_form_page_is_shown_and_linked_from_the_footer(): void
+    {
+        $this->get('/order-lookup')
+            ->assertOk()
+            ->assertSee('Tra cứu đơn hàng')
+            ->assertSee('name="order_code"', false)
+            ->assertSee(route('order-lookup.store'));
+    }
+
+    public function test_result_page_shows_the_order_once(): void
+    {
+        $order = $this->placeOrder();
+
+        $this->followingRedirects()
+            ->lookUp($order->code, 'buyer@voltcart.test')
+            ->assertOk()
+            ->assertSee($order->code)
+            ->assertSee($order->items->first()->product_name)
+            ->assertSee(number_format($order->total(), 0, ',', '.').' ₫');
+
+        // Reloading the result page starts again from the form.
         $this->get('/order-lookup/result')->assertRedirect(route('order-lookup.create'));
     }
 }

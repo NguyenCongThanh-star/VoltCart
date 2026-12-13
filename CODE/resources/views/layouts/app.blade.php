@@ -185,6 +185,9 @@
 
             <div>
                 <h3>Hỗ trợ khách hàng</h3>
+                <p>
+                    <a href="{{ route('order-lookup.create') }}">Tra cứu đơn hàng</a>
+                </p>
                 <p>Hướng dẫn mua hàng</p>
                 <p>Chính sách giao hàng</p>
             </div>
