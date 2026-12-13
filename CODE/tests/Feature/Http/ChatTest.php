@@ -91,4 +91,38 @@ class ChatTest extends TestCase
             ->getJson('/admin/chat/999/messages')->assertNotFound();
         $this->getJson('/chat/messages')->assertForbidden();
     }
+
+    public function test_reading_the_chat_does_not_create_a_conversation(): void
+    {
+        $this->actingAs(User::factory()->create()->refresh());
+
+        $this->getJson('/chat/messages')->assertOk()->assertJsonPath('messages', []);
+        $this->patchJson('/chat/read', ['through_id' => 1])->assertOk()->assertJsonPath('updated', 0);
+        $this->assertDatabaseCount('conversations', 0);
+
+        // The first message creates it.
+        $this->postJson('/chat/messages', ['body' => 'Xin chào'])->assertCreated();
+        $this->assertDatabaseCount('conversations', 1);
+    }
+
+    public function test_members_do_not_see_the_admin_account_name(): void
+    {
+        $member = User::factory()->create()->refresh();
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'name' => 'Secret Admin Name'])->refresh();
+
+        $conversation = $this->actingAs($member)->postJson('/chat/messages', ['body' => 'Hỏi giá'])
+            ->assertCreated()
+            ->assertJsonMissingPath('message.sender.name')
+            ->json('message.conversation_id');
+
+        $this->actingAs($admin)->postJson("/admin/chat/{$conversation}/messages", ['body' => 'Dạ, shop trả lời'])
+            ->assertCreated()
+            ->assertJsonPath('message.sender.name', 'Secret Admin Name'); // the admin inbox still shows names
+
+        $this->actingAs($member)->getJson('/chat/messages')
+            ->assertOk()
+            ->assertJsonPath('messages.1.sender.role', User::ROLE_ADMIN)
+            ->assertJsonMissingPath('messages.1.sender.name')
+            ->assertDontSee('Secret Admin Name');
+    }
 }

@@ -8,8 +8,8 @@ use App\Models\Message;
 use App\Models\User;
 use App\Services\ChatService;
 use Illuminate\Auth\Access\AuthorizationException;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ChatServiceTest extends TestCase
@@ -96,5 +96,15 @@ class ChatServiceTest extends TestCase
             'locked' => $this->chat->messages($this->member->forceFill(['status' => User::STATUS_LOCKED]), $this->thread),
             'admin_thread' => $this->chat->conversationFor($this->admin),
         };
+    }
+
+    public function test_conversation_for_returns_the_same_row_when_it_already_exists(): void
+    {
+        // Covers the race: createOrFirst reads the existing row instead of failing on the unique user_id.
+        $again = $this->member->conversation()->createOrFirst();
+
+        $this->assertSame($this->thread->id, $again->id);
+        $this->assertSame($this->thread->id, $this->chat->conversationFor($this->member)->id);
+        $this->assertSame(1, Conversation::where('user_id', $this->member->id)->count());
     }
 }
