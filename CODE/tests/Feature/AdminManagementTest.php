@@ -189,6 +189,51 @@ class AdminManagementTest extends TestCase
             ->assertDontSee('Office Laptop');
     }
 
+    public function test_a_category_can_be_renamed_and_switched_off(): void
+    {
+        $this->actingAs($this->admin)->put(route('admin.categories.update', $this->category), [
+            'name' => 'Laptop văn phòng',
+            'sort_order' => 3,
+        ])->assertRedirect(route('admin.categories.index'));
+
+        $this->category->refresh();
+        $this->assertSame('Laptop văn phòng', $this->category->name);
+        $this->assertSame(3, $this->category->sort_order);
+        $this->assertFalse($this->category->is_active); // the unticked box switches it off
+    }
+
+    public function test_editing_price_and_stock_and_hiding_a_product_takes_it_off_the_shop(): void
+    {
+        $product = $this->product();
+        $this->get('/products/'.$product->slug)->assertOk();
+
+        $this->actingAs($this->admin)->put(route('admin.products.update', $product), $this->productForm([
+            'name' => $product->name,
+            'guest_price' => 21000000,
+            'member_price' => 20000000,
+            'stock' => 7,
+            'status' => Product::STATUS_HIDDEN,
+        ]))->assertSessionHasNoErrors();
+
+        $product->refresh();
+        $this->assertSame([21000000, 20000000, 7, Product::STATUS_HIDDEN], [(int) $product->guest_price, (int) $product->member_price, $product->stock, $product->status]);
+
+        auth()->logout();
+        $this->get('/products/'.$product->slug)->assertNotFound();
+        $this->get('/products?q=Test+Laptop')->assertOk()->assertDontSee($product->slug);
+    }
+
+    public function test_orders_can_be_searched_by_code_email_or_phone(): void
+    {
+        $order = $this->orderFor($this->product(), 1);
+
+        foreach (['VC-20261212-0001', 'customer.test@example.com', '0900000009'] as $search) {
+            $this->actingAs($this->admin)->get(route('admin.orders.index', ['q' => $search]))
+                ->assertOk()->assertSee($order->code);
+        }
+        $this->get(route('admin.orders.index', ['q' => 'VC-19990101-0001']))->assertOk()->assertDontSee($order->code);
+    }
+
     public function test_cancelling_an_order_from_the_admin_returns_the_stock_and_wrong_steps_are_refused(): void
     {
         $product = $this->product(stock: 5);
