@@ -13,7 +13,9 @@
         <span>Giỏ hàng</span>
     </nav>
 
+    <x-purchase-steps :step="1" />
     <h1 class="cart-heading">Giỏ hàng của bạn</h1>
+    <noscript>Vui lòng bật JavaScript để xem và cập nhật giỏ hàng.</noscript>
 
     <div id="cart-message" role="status" hidden></div>
 
@@ -23,10 +25,10 @@
         </div>
     @endif
 
-    <div id="cart-notices"></div>
+    <div id="cart-notices" role="status"></div>
 
     <div id="cart-empty" class="cart-empty" hidden>
-        <div class="cart-empty-icon">🛒</div>
+        <div class="cart-empty-icon"><x-shop-icon name="cart" /></div>
 
         <h2>Giỏ hàng của bạn đang trống</h2>
 
@@ -86,6 +88,8 @@
                     <input
                         type="text"
                         id="coupon-code"
+                        aria-label="Mã giảm giá"
+                        aria-describedby="coupon-error"
                         placeholder="Nhập mã giảm giá"
                         maxlength="30"
                         required

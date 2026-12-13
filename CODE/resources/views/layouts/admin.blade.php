@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Quản trị') - VoltCart Admin</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    @stack('styles')
 </head>
 <body class="admin-body">
     @php
@@ -16,6 +18,7 @@
             ['admin.products.index', 'admin.products.*', 'Sản phẩm'],
             ['admin.orders.index', 'admin.orders.*', 'Đơn hàng'],
             ['admin.customers.index', 'admin.customers.*', 'Khách hàng'],
+            ['admin.chat.index', 'admin.chat.*', 'Tin nhắn'],
             ['admin.coupons.index', 'admin.coupons.*', 'Mã giảm giá'],
         ];
     @endphp
@@ -59,5 +62,6 @@
             @yield('content')
         </main>
     </div>
+    @stack('scripts')
 </body>
 </html>

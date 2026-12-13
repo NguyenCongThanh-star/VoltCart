@@ -41,8 +41,15 @@ class CheckoutRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'customer_phone.regex' => 'The phone number must have 10 digits and start with 0.',
-            'payment_method.in' => 'Please choose cash on delivery or bank transfer.',
+            'customer_name.required' => 'Vui lòng nhập họ và tên.',
+            'customer_email.required' => 'Vui lòng nhập email.',
+            'customer_email.email' => 'Địa chỉ email chưa đúng định dạng.',
+            'customer_phone.required' => 'Vui lòng nhập số điện thoại.',
+            'customer_phone.regex' => 'Số điện thoại cần có 10 chữ số và bắt đầu bằng 0.',
+            'shipping_address.required' => 'Vui lòng nhập địa chỉ giao hàng.',
+            'payment_method.required' => 'Vui lòng chọn phương thức thanh toán.',
+            'payment_method.in' => 'Vui lòng chọn thanh toán khi nhận hàng hoặc chuyển khoản.',
+            'expected_total.*' => 'Vui lòng tải lại trang để kiểm tra tổng thanh toán.',
         ];
     }
 

@@ -76,7 +76,10 @@ class User extends Authenticatable
     {
         return $this->hasOne(Cart::class);
     }
-
+    public function conversation(): HasOne
+    {
+    return $this->hasOne(Conversation::class);
+    }
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;

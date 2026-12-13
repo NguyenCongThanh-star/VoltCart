@@ -88,7 +88,7 @@
                                                 {{ $statusLabels[$order->status] ?? $order->status }}
                                             </span>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-right" data-label="Tổng tiền">
                                             <strong>{{ number_format($order->total(), 0, ',', '.') }} ₫</strong>
                                         </td>
                                         <td class="text-right">

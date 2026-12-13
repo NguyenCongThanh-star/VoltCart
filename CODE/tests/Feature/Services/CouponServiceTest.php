@@ -57,7 +57,7 @@ class CouponServiceTest extends TestCase
             $this->fail('A subtotal below the minimum should be refused.');
         } catch (BusinessRuleException $e) {
             $this->assertSame('COUPON_MIN_NOT_MET', $e->errorCode);
-            $this->assertStringContainsString('500,000', $e->getMessage());
+            $this->assertStringContainsString('500.000 ₫', $e->getMessage());
         }
     }
 

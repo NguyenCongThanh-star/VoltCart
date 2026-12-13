@@ -45,7 +45,7 @@ class CartController extends Controller
         return $this->handle($request, [
             'product_id' => ['required', 'integer', 'min:1'],
             'quantity' => ['required', 'integer', 'min:1', 'max:999'],
-        ], 'Added to cart.', true, function (Cart $cart, array $data) {
+        ], 'Đã thêm sản phẩm vào giỏ hàng.', true, function (Cart $cart, array $data) {
             $this->carts->add($cart, (int) $data['product_id'], (int) $data['quantity']);
         });
     }
@@ -55,7 +55,7 @@ class CartController extends Controller
     {
         return $this->handle($request, [
             'quantity' => ['required', 'integer', 'min:1', 'max:999'],
-        ], 'Cart updated.', false, function (Cart $cart, array $data) use ($productId) {
+        ], 'Đã cập nhật giỏ hàng.', false, function (Cart $cart, array $data) use ($productId) {
             $this->carts->update($cart, $productId, (int) $data['quantity']);
         });
     }
@@ -63,7 +63,7 @@ class CartController extends Controller
     /** DELETE /cart/items/{productId} */
     public function destroy(Request $request, int $productId): JsonResponse
     {
-        return $this->handle($request, [], 'Removed from cart.', false, function (Cart $cart) use ($productId) {
+        return $this->handle($request, [], 'Đã xóa sản phẩm khỏi giỏ hàng.', false, function (Cart $cart) use ($productId) {
             $this->carts->remove($cart, $productId);
         });
     }
@@ -73,7 +73,7 @@ class CartController extends Controller
     {
         return $this->handle($request, [
             'code' => ['required', 'string', 'max:30'],
-        ], 'Coupon applied.', true, function (Cart $cart, array $data) use ($request) {
+        ], 'Đã áp dụng mã giảm giá.', true, function (Cart $cart, array $data) use ($request) {
             $this->carts->applyCoupon($cart, $data['code'], $request->user());
         });
     }
@@ -81,7 +81,7 @@ class CartController extends Controller
     /** DELETE /cart/coupon */
     public function removeCoupon(Request $request): JsonResponse
     {
-        return $this->handle($request, [], 'Coupon removed.', false, function (Cart $cart) {
+        return $this->handle($request, [], 'Đã bỏ mã giảm giá.', false, function (Cart $cart) {
             $this->carts->removeCoupon($cart);
         });
     }
@@ -106,7 +106,7 @@ class CartController extends Controller
 
         try {
             if (! $cart) {
-                throw new BusinessRuleException('NOT_IN_CART', 'Your cart is empty.', null, 404);
+                throw new BusinessRuleException('NOT_IN_CART', 'Giỏ hàng đang trống.', null, 404);
             }
             $change($cart, $validator->validated());
         } catch (BusinessRuleException $e) {

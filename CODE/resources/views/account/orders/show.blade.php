@@ -90,9 +90,9 @@
                                             {{ $item->product_name }}
                                         @endif
                                     </td>
-                                    <td class="text-right">{{ number_format($item->unit_price, 0, ',', '.') }} ₫</td>
-                                    <td class="text-right">{{ $item->quantity }}</td>
-                                    <td class="text-right"><strong>{{ number_format($item->lineTotal(), 0, ',', '.') }} ₫</strong></td>
+                                    <td class="text-right" data-label="Đơn giá">{{ number_format($item->unit_price, 0, ',', '.') }} ₫</td>
+                                    <td class="text-right" data-label="Số lượng">{{ $item->quantity }}</td>
+                                    <td class="text-right" data-label="Thành tiền"><strong>{{ number_format($item->lineTotal(), 0, ',', '.') }} ₫</strong></td>
                                 </tr>
                             @endforeach
                         </tbody>

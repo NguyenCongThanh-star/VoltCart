@@ -63,13 +63,13 @@ class OrderService
         $summary = $this->carts->summary($cart, $user);
 
         if (! $cart || $summary['cart']['count'] === 0) {
-            throw new BusinessRuleException('CART_EMPTY', 'Your cart is empty.');
+            throw new BusinessRuleException('CART_EMPTY', 'Giỏ hàng đang trống.');
         }
         if ($summary['notices'] !== []) {
-            throw new BusinessRuleException('COUPON_REMOVED', $summary['notices'][0]['message'].' Please check your order again.');
+            throw new BusinessRuleException('COUPON_REMOVED', $summary['notices'][0]['message'].' Vui lòng kiểm tra lại đơn hàng.');
         }
         if (! $summary['cart']['can_checkout']) {
-            throw new BusinessRuleException('CART_HAS_PROBLEMS', 'Some products in your cart are no longer available in that quantity. Please update your cart.');
+            throw new BusinessRuleException('CART_HAS_PROBLEMS', 'Một số sản phẩm không còn đủ hàng. Vui lòng cập nhật số lượng.');
         }
 
         // The order code is unique; if two orders get the same number at the same moment,
@@ -95,7 +95,7 @@ class OrderService
 
         // A second click on "Place order" waited here for the first one, which already emptied the cart.
         if (! $cart) {
-            throw new BusinessRuleException('CART_EMPTY', 'Your cart is empty. If you clicked "Place order" twice, your order has already been placed.');
+            throw new BusinessRuleException('CART_EMPTY', 'Giỏ hàng đã được xử lý. Vui lòng kiểm tra đơn trước khi đặt lại.');
         }
 
         // R-07: lock the products and check the stock one last time.
@@ -110,11 +110,11 @@ class OrderService
         foreach ($cart->items as $item) {
             $product = $products->get($item->product_id);
             if (! $product || ! $product->isVisible() || $product->stock < $item->quantity) {
-                $missing[] = sprintf('%s (%d left)', $product?->name ?? 'a removed product', $product?->stock ?? 0);
+                $missing[] = sprintf('%s (còn %d)', $product?->name ?? 'sản phẩm đã ngừng bán', $product?->stock ?? 0);
             }
         }
         if ($missing !== []) {
-            throw new BusinessRuleException('NOT_ENOUGH_STOCK', 'Not enough stock for: '.implode(', ', $missing).'. Please update your cart.');
+            throw new BusinessRuleException('NOT_ENOUGH_STOCK', 'Không đủ hàng cho '.implode(', ', $missing).'. Vui lòng cập nhật giỏ hàng.');
         }
 
         // Prices worked out again on the server (R-03).
@@ -129,14 +129,14 @@ class OrderService
 
         $coupon = $cart->coupon;
         if ($coupon && ! $this->coupons->isStillValid($coupon, $subtotal)) {
-            throw new BusinessRuleException('COUPON_REMOVED', "Coupon {$coupon->code} can no longer be used. Please check your order again.");
+            throw new BusinessRuleException('COUPON_REMOVED', "Mã {$coupon->code} không còn hiệu lực. Vui lòng kiểm tra lại đơn hàng.");
         }
 
         $discount = $coupon ? $this->coupons->discountFor($coupon, $subtotal) : 0;
 
         // The customer agreed to the total shown on the checkout page: never charge a different one.
         if ($subtotal - $discount + self::SHIPPING_FEE !== $expectedTotal) {
-            throw new BusinessRuleException('PRICES_CHANGED', 'Some prices changed after you opened the checkout page. Please check your order again.');
+            throw new BusinessRuleException('PRICES_CHANGED', 'Giá sản phẩm đã thay đổi. Vui lòng kiểm tra lại đơn hàng.');
         }
 
         $order = Order::create([

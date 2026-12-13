@@ -38,7 +38,7 @@ class CheckoutController extends Controller
 
         if (! $summary['cart']['can_checkout']) {
             return redirect()->route('cart.index')
-                ->with('error', 'Your cart is empty or has products that are no longer available.');
+                ->with('error', 'Giỏ hàng trống hoặc có sản phẩm không còn đủ hàng. Vui lòng kiểm tra lại.');
         }
 
         // C-12: a member gets the form filled in from the profile.
