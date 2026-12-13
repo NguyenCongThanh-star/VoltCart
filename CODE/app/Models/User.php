@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -14,15 +15,17 @@ use Illuminate\Notifications\Notifiable;
  */
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     // Allowed values of the "role" column. Use these instead of typing the text by hand.
     public const ROLE_CUSTOMER = 'customer';
+
     public const ROLE_ADMIN = 'admin';
 
     // Allowed values of the "status" column.
     public const STATUS_ACTIVE = 'active';
+
     public const STATUS_LOCKED = 'locked';
 
     /**
@@ -76,10 +79,12 @@ class User extends Authenticatable
     {
         return $this->hasOne(Cart::class);
     }
+
     public function conversation(): HasOne
     {
-    return $this->hasOne(Conversation::class);
+        return $this->hasOne(Conversation::class);
     }
+
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;

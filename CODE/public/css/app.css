@@ -3403,3 +3403,6 @@ textarea.form-control {
         background: transparent;
     }
 }
+
+/* Week 7: messages after a redirect, shown by layouts/app above the page */
+.flash-message { margin-top: 16px; }

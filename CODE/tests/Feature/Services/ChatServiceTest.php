@@ -9,12 +9,12 @@ use App\Models\User;
 use App\Services\ChatService;
 use Illuminate\Auth\Access\AuthorizationException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\UsesChatDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ChatServiceTest extends TestCase
 {
-    use UsesChatDatabase;
+    use RefreshDatabase; // same MySQL test database as the rest of the suite (review of PR #9, C2)
 
     private ChatService $chat;
 

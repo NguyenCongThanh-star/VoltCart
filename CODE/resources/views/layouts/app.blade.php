@@ -158,6 +158,18 @@
     </nav>
 
     <main>
+        {{-- Messages after a redirect (e.g. "your guest cart was merged" after logging in).
+             The login, profile and cart pages show them in their own place. --}}
+        @unless (request()->routeIs('login', 'account.profile.*', 'cart.index'))
+            @foreach (['status' => 'alert-success', 'error' => 'alert-error'] as $key => $class)
+                @if (session($key))
+                    <div class="site-container">
+                        <div class="alert {{ $class }} flash-message" role="{{ $key === 'error' ? 'alert' : 'status' }}">{{ session($key) }}</div>
+                    </div>
+                @endif
+            @endforeach
+        @endunless
+
         @yield('content')
     </main>
 
