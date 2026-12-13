@@ -7,6 +7,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -18,6 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
         ]);
+
+        // Check "admin" before route model binding: otherwise a member asking for /admin/orders/999
+        // gets 404 for a missing id and 403 for a real one, and can find out which ids exist.
+        $middleware->prependToPriorityList(SubstituteBindings::class, EnsureUserIsAdmin::class);
 
         // Every web request: log out a user whose account was locked meanwhile (R-23).
         $middleware->web(append: [

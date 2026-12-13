@@ -29,6 +29,16 @@ class SecurityReviewTest extends TestCase
         }
     }
 
+    public function test_members_cannot_tell_which_admin_ids_exist(): void
+    {
+        $member = $this->makeMember();
+
+        // Same 403 for an id that does not exist as for one that does.
+        foreach (['/admin/orders/999999', '/admin/customers/999999', '/admin/products/999999/edit', '/admin/chat/999999/messages'] as $url) {
+            $this->actingAs($member)->get($url)->assertForbidden();
+        }
+    }
+
     public function test_sign_ups_are_limited_per_minute(): void
     {
         for ($i = 0; $i < 10; $i++) {
