@@ -24,6 +24,13 @@ return Application::configure(basePath: dirname(__DIR__))
         // gets 404 for a missing id and 403 for a real one, and can find out which ids exist.
         $middleware->prependToPriorityList(SubstituteBindings::class, EnsureUserIsAdmin::class);
 
+        // Behind a hosting proxy (Railway): TRUSTED_PROXIES=* trusts the proxy that forwards the request,
+        // so URLs use https and request limits see the visitor's IP. Not set locally, where there is no
+        // proxy and trusting X-Forwarded-For would let anyone fake their IP.
+        if (is_string($proxies = env('TRUSTED_PROXIES')) && $proxies !== '') {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : explode(',', $proxies));
+        }
+
         // Every web request: log out a user whose account was locked meanwhile (R-23).
         $middleware->web(append: [
             EnsureAccountIsActive::class,
