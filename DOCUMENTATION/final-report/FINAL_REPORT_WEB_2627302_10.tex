@@ -1,0 +1,495 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+\else
+  \usepackage{fontspec}
+  \IfFontExistsTF{Times New Roman}
+    {\setmainfont{Times New Roman}}
+    {\setmainfont{TeX Gyre Termes}}
+\fi
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{ltablex}
+\keepXColumns
+\usepackage{makecell}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!60!black}
+
+% Diagram PDFs are copied from DOCUMENTATION/analysis/diagrams/; screenshots were taken
+% from the seeded demo database with headless Chrome (desktop 1366x768, mobile 390x844).
+\graphicspath{{figures/}{figures/screens/}}
+
+\pretocmd{\section}{\needspace{8\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{8\baselineskip}}{}{}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\captionsetup{font=small,labelfont=bf}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small VoltCart final report}
+\fancyhead[R]{\small Team WEB\_2627302\_10}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\newcommand{\TeamName}{WEB\_2627302\_10}
+\newcommand{\ProjectName}{VoltCart}
+\newcommand{\RepoURL}{\url{https://github.com/NguyenCongThanh-star/VoltCart}}
+
+% \shot{file}{width}: a screenshot with a thin frame. If the file is missing, a box says so,
+% so the report still builds while screenshots are being taken.
+\newcommand{\shot}[2]{%
+  \IfFileExists{figures/screens/#1.jpg}%
+    {{\setlength{\fboxsep}{0pt}\fcolorbox{gray!40}{white}{\includegraphics[width=#2]{#1.jpg}}}}%
+    {{\setlength{\fboxsep}{0pt}\fcolorbox{gray!60}{gray!8}{\parbox[c][0.28\linewidth][c]{#2}{\centering\small Screenshot \texttt{#1} to be added}}}}}
+
+\begin{document}
+
+% ---------------------------------------------------------------- cover
+\pagenumbering{Alph}
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Large Web Programming project}\\[0.6em]
+{\LARGE\bfseries Final report (Checkpoint 03)}\\[1.2em]
+{\Huge\bfseries \ProjectName}\\[0.4em]
+{\large Online store for smartphones, laptops and accessories}\\[2.5em]
+
+\begin{tabular}{|l|l|l|}
+\hline
+\rowcolor{gray!15} \textbf{Member} & \textbf{Student ID} & \textbf{Role} \\ \hline
+Nguyễn Công Thành & 075206021787 & Team leader, backend \\ \hline
+Nguyễn Minh Mẫn & 082206008044 & Customer interface \\ \hline
+Lương Nhất Khôi & 079205031630 & Administrator area \\ \hline
+Huỳnh Nhật Hòa & 079206007483 & Sample data, testing, reports \\ \hline
+\end{tabular}\\[2.5em]
+
+Team: \TeamName\\[0.3em]
+Repository: \RepoURL\\[0.3em]
+Submitted version: tag \texttt{v1.0} on branch \texttt{main}\\[0.3em]
+Demo video: link in \texttt{VIDEO/DEMO\_LINK.txt}\\[0.3em]
+Features frozen on 13/12/2026
+
+\vfill
+{\small Laravel 11 \textperiodcentered{} PHP 8.3 \textperiodcentered{} MySQL 8.4 \textperiodcentered{} Blade, HTML, CSS, plain JavaScript}
+\end{titlepage}
+
+\pagenumbering{arabic}
+
+% ---------------------------------------------------------------- 1
+\section{Project overview}
+
+\ProjectName{} is an online store for smartphones, laptops and accessories, aimed at students and
+young professionals in Vietnam. Anyone can browse and buy without an account. A registered member pays
+a lower member price on every product and can follow their orders and chat with the store. One
+administrator role runs the store from a separate \texttt{/admin} area.
+
+\begin{tabularx}{\linewidth}{|L{3.4cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Topic} & \textbf{Choice} \\ \hline \endhead
+Prices & Each product has a guest price and a member price (member price $\le$ guest price). \\ \hline
+Delivery and coupon & Fixed delivery fee of 30{,}000 VND. Coupon \texttt{VOLT200K} takes 200{,}000 VND
+    off orders from 3{,}000{,}000 VND. \\ \hline
+Payment & Simulated: cash on delivery (COD) or bank transfer; no payment gateway. \\ \hline
+Technology & Laravel 11 on PHP 8.3, MySQL 8.4 (Laragon), Blade templates, hand-written CSS and
+    plain JavaScript with \texttt{fetch()}. \\ \hline
+Size at \texttt{v1.0} & 60 routes, 13 application tables, 40 sample products, 144 automated tests,
+    55 manual test cases. \\ \hline
+\end{tabularx}
+
+% ---------------------------------------------------------------- 2
+\section{Requirements and what was built}
+
+There are three actors. A \textbf{guest} browses, uses the cart and orders at the guest price. A
+\textbf{member} can do the same at the member price, and also edit the profile, see the order history
+and chat with the store. The \textbf{administrator} manages the catalogue, orders, customers and
+coupons, answers chat and reads the reports. Requirement codes (C = customer, Q = administrator,
+R = business rule, M = extra feature) are the same as in the Checkpoint 02 report, the source code
+comments and \texttt{TEST\_CASES.xlsx}.
+
+\begin{tabularx}{\linewidth}{|L{1.5cm}|Y|L{1.6cm}|L{2.2cm}|}
+\hline
+\rowcolor{gray!15} \textbf{Code} & \textbf{Feature} & \textbf{Status} & \textbf{Built by} \\ \hline \endhead
+C-01, C-02 & Home page with featured products; product list by category with paging & Done & Thành, Mẫn \\ \hline
+C-03, C-04 & Search by name and brand; filter by brand, price and RAM; sort by price or newest & Done & Thành, Mẫn \\ \hline
+C-05 & Product detail with images, specification table, both prices and stock & Done & Mẫn \\ \hline
+C-06, C-07 & Register, log in, log out; password rules; locked accounts & Done & Thành, Mẫn \\ \hline
+C-08, C-17 & Profile; order history with status filter and order detail & Done & Hòa \\ \hline
+C-09 & Member price from the product list to the order & Done & Thành \\ \hline
+C-10, C-11 & Cart without page reload (AJAX); quantity limited by stock & Done & Thành, Mẫn \\ \hline
+C-12 to C-16 & Checkout, coupon, order summary, COD or transfer, confirmation with order code & Done & Thành, Mẫn \\ \hline
+C-18 & Messages for success, wrong input, no results and errors & Done & Mẫn, Thành \\ \hline
+Q-01, Q-02 & Administrator-only area; dashboard with totals and sales by day & Done & Khôi, Hòa \\ \hline
+Q-03 to Q-06 & Categories; products with images, specifications and two prices; search; safe delete & Done & Khôi \\ \hline
+Q-07, Q-08 & Order list with search and status filter; status changes; stock returned on cancel & Done & Khôi, Thành \\ \hline
+Q-09, Q-10 & Customers with lock and unlock; coupons with switch on and off & Done & Khôi \\ \hline
+Q-11 & Revenue report for a date range, grouped by day, week or month & Done & Hòa, Thành \\ \hline
+M-01 & Guest order lookup by order code and email & Done & Thành, Mẫn \\ \hline
+M-13 & Chat between members and the store, approved by the instructor at session 04 & Done & Mẫn, Thành \\ \hline
+M-03 & Low-stock report (5 items or fewer) & Done & Hòa, Thành \\ \hline
+M-02, M-04 to M-08 & Customer cancel, password change, related products, best sellers, search
+    suggestions & Not done & n/a \\ \hline
+\end{tabularx}
+
+Payment is simulated: the bank transfer option only shows the store's account details and leaves the
+order pending until the administrator confirms it. No e-mail is sent.
+
+% ---------------------------------------------------------------- 3
+\needspace{0.45\textheight}
+\section{Design}
+
+\subsection{Use cases and main flows}
+
+\begin{minipage}[t]{0.27\linewidth}
+\vspace{0pt}\centering
+\includegraphics[width=\linewidth,height=0.4\textheight,keepaspectratio]{UC-overview.pdf}
+\captionof{figure}{Use case overview.}\label{fig:uc}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.69\linewidth}
+\vspace{0pt}
+The use cases are grouped into six packages (Figure~\ref{fig:uc}): browse and search, cart and
+checkout, member account, chat, store administration, and statistics and reports. Member inherits every guest use case. Seven
+activity diagrams and seven sequence diagrams in \path{DOCUMENTATION/analysis/diagrams/} describe the
+main flows, and the code comments point to them (for example ``follows SQ-04'').
+
+The two purchase flows share one checkout.
+
+\textbf{Guest:} product list $\rightarrow$ product page $\rightarrow$ cart $\rightarrow$ coupon
+\texttt{VOLT200K} $\rightarrow$ delivery form $\rightarrow$ COD or transfer $\rightarrow$ confirmation
+with an order code, which also works in the order lookup.
+
+\textbf{Member:} log in $\rightarrow$ the guest cart is merged into the member cart $\rightarrow$
+prices switch to member prices on the server $\rightarrow$ checkout with the form filled in from the
+profile $\rightarrow$ the order appears in the order history.
+
+\textbf{Administrator:} order list $\rightarrow$ search $\rightarrow$ confirm $\rightarrow$ ship
+$\rightarrow$ complete, or cancel while the order is not shipped yet. The customer sees each new
+status. Activity diagram AD-04 for checkout is in the appendix.
+\end{minipage}
+
+\subsection{Order status and database}
+
+An order starts as Pending and moves one step at a time to Confirmed, Shipping and Completed. It can
+be cancelled only while Pending or Confirmed, and cancelling puts the stock back. Completed and
+Cancelled are final (Figure~\ref{fig:std}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth,keepaspectratio]{STD-order-status.pdf}
+\caption{Order status life cycle.}\label{fig:std}
+\end{figure}
+
+The database has 13 application tables: users, categories, brands, products, product images,
+product specifications, coupons, carts, cart items, orders, order items, and the two chat tables
+conversations and messages (ERD in the appendix, details in \path{DATABASE/ERD.md}). Money is stored
+as whole VND in \texttt{BIGINT UNSIGNED} columns. Foreign keys use RESTRICT where an order depends on
+the row, so a sold product, a used coupon or a customer with orders cannot be deleted.
+
+The tables are in BCNF. The order subtotal and total are not stored: they are calculated from
+\texttt{order\_items} (unit price $\times$ quantity) and the discount and delivery fee kept on the
+order. The product name and unit price copied into \texttt{order\_items} are not duplicates: they
+record the values at the time of purchase, so later price changes do not alter old orders (R-04).
+
+% ---------------------------------------------------------------- 4
+\section{Architecture and main business rules}
+
+The code follows the usual Laravel layers. A request goes through the route and its middleware
+(\texttt{auth}, \texttt{admin}, request limits), then a form request class that checks and tidies the
+input, then a thin controller. The business rules live in six services, one per area, which the
+controllers, the views and the tests all call:
+
+\begin{tabularx}{\linewidth}{|L{3.2cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Service} & \textbf{Responsibility} \\ \hline \endhead
+\texttt{PricingService} & Which price applies to the current visitor (R-01 to R-03). \\ \hline
+\texttt{CouponService} & Finds an active coupon and checks its minimum order (R-11 to R-13). \\ \hline
+\texttt{CartService} & Cart for a member or a browser session, stock limits, guest cart merge at login (R-31). \\ \hline
+\texttt{OrderService} & Places the order in one transaction, creates the code \texttt{VC-YYYYMMDD-NNNN},
+    changes status and returns stock (R-04 to R-10, R-16 to R-19). \\ \hline
+\texttt{ChatService} & One conversation per member, messages, read marks. \\ \hline
+\texttt{ReportService} & Dashboard totals, revenue by day, week or month, low stock. \\ \hline
+\end{tabularx}
+
+\subsection*{Rules that protect the order}
+
+\begin{itemize}
+  \item \textbf{Prices come from the server.} The cart stores only product and quantity. Prices are
+        read again when the cart is shown and when the order is placed; the browser never sends one.
+  \item \textbf{Price changed before ordering.} The checkout page sends the total the customer saw.
+        If the administrator changed a price in the meantime, the order is refused with
+        \path{PRICES_CHANGED} and the customer sees the new total before confirming again.
+  \item \textbf{Stock.} The quantity is limited to the stock when adding to the cart (R-06) and is
+        checked again inside the order transaction with a row lock, so two buyers cannot take the
+        last item twice.
+  \item \textbf{Totals.} Total $=$ subtotal $-$ discount $+$ delivery fee (R-15). If the subtotal
+        drops below the coupon minimum, the coupon is removed and the customer is told (R-13).
+  \item \textbf{Accounts.} A locked account cannot log in and is logged out on its next request
+        (R-23). Members see only their own orders (R-25).
+  \item \textbf{Revenue.} Reports count Completed orders only (R-21).
+\end{itemize}
+
+\subsection*{The cart JSON API (AJAX)}
+
+The cart page, the ``add to cart'' buttons and the coupon box use \texttt{fetch()} with the routes
+\texttt{GET /cart}, \texttt{POST /cart/items}, \texttt{PATCH} and \texttt{DELETE /cart/items/\{id\}},
+and \texttt{POST}/\texttt{DELETE /cart/coupon}. Every answer has the same shape: \texttt{ok},
+\texttt{message}, the whole recalculated cart and a list of notices. An error also carries a code such
+as \path{NOT_ENOUGH_STOCK} or \path{COUPON_MIN_NOT_MET}, so the page shows the right message and
+redraws the cart from the server's answer. The chat uses the same approach: the window asks for new
+messages every 4 seconds while it is open (\path{DOCUMENTATION/guides/CART_API.md}).
+
+% ---------------------------------------------------------------- 5
+\section{Customer side}
+
+All screens share one layout: the header with search and cart count, the category menu, the footer
+and the chat button. Interface text is in Vietnamese. On a phone the header stacks, the category menu
+becomes a row of icons and the filters fold into a button.
+
+\begin{figure}[H]
+\centering
+\shot{c01-home}{0.48\linewidth}\hfill\shot{c03-search-iphone}{0.48\linewidth}
+\caption{Home page with featured products (left). Search ``iphone'' sorted by price, with the active
+filter shown as a chip and both prices on each card (right).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{c04-product}{0.48\linewidth}\hfill\shot{c05-added}{0.48\linewidth}
+\caption{Product page with specifications, guest and member price (left). After ``Thêm vào giỏ
+hàng'' the cart count in the header changes without reloading the page (right).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{c06-cart-coupon}{0.38\linewidth}\hspace{0.03\linewidth}\shot{c07-checkout}{0.38\linewidth}
+\caption{Cart with \texttt{VOLT200K} applied: 33{,}990{,}000 $+$ 30{,}000 $-$ 200{,}000 $=$
+33{,}820{,}000 VND (left). Checkout form for a guest (right).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{c08-confirmation}{0.48\linewidth}\hfill\shot{c10-lookup-result}{0.48\linewidth}
+\caption{Confirmation with the order code (left). The same order found in the order lookup with the
+code typed in lower case and the e-mail in upper case (right).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{c11-register-errors}{0.48\linewidth}\hfill\shot{c12-404}{0.48\linewidth}
+\caption{Field errors in Vietnamese on the registration form (left); the 404 page with a way back to
+the store (right).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{m01-home}{0.22\linewidth}\hfill\shot{m02-list}{0.22\linewidth}\hfill%
+\shot{m03-product}{0.22\linewidth}\hfill\shot{m04-cart}{0.22\linewidth}
+\caption{The same pages on a phone (390 px wide): home, product list, product page and cart.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{u03-orders}{0.48\linewidth}\hfill\shot{u05-chat}{0.48\linewidth}
+\caption{Member order history (left) and the chat window opened from any page (right).}
+\end{figure}
+
+% ---------------------------------------------------------------- 6
+\section{Administrator side}
+
+The administrator area has its own layout with a side menu. Every page checks the administrator
+role before any record is loaded. Deleting, locking an account and changing an order status ask for
+confirmation first.
+
+\begin{figure}[H]
+\centering
+\shot{a01-dashboard}{0.48\linewidth}\hfill\shot{a02-revenue-day}{0.48\linewidth}
+\caption{Dashboard with totals, revenue of the last 7 days and the latest orders (left). Revenue report
+for a chosen date range, grouped by day; week and month grouping are also available (right).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{a05-products}{0.48\linewidth}\hfill\shot{a06-product-edit}{0.48\linewidth}
+\caption{Product list with search, status and both prices (left). Product form with images,
+specification lines, guest and member price; a member price above the guest price is refused (right).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{a09-order-detail}{0.48\linewidth}\hfill\shot{a10-customers}{0.48\linewidth}
+\caption{Order detail with only the allowed next statuses offered (left). Customers with lock and
+unlock (right).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{a04-low-stock}{0.48\linewidth}\hfill\shot{a13-chat-thread}{0.48\linewidth}
+\caption{Low-stock report with a link to restock each product (left). Chat inbox with search by customer name and an unread badge (right).}
+\end{figure}
+
+A product that appears in an order cannot be deleted: the page explains why and suggests setting it to
+Hidden, which removes it from the store but keeps the order history correct. Coupons are switched off
+in the same way instead of being deleted.
+
+% ---------------------------------------------------------------- 7
+\section{Security and testing}
+
+\subsection{Security review (week 7)}
+
+\begin{tabularx}{\linewidth}{|L{4.2cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Risk} & \textbf{Protection in \texttt{v1.0}} \\ \hline \endhead
+Forged requests & CSRF token on every form and every \texttt{fetch()} call. \\ \hline
+SQL injection & Only Eloquent and the query builder with bound values; no user input in raw SQL. \\ \hline
+Cross-site scripting & Blade escapes all output; chat messages are inserted as text, not HTML. \\ \hline
+Uploads & Product images must be JPEG, PNG or WebP up to 2 MB and are stored under a new random name. \\ \hline
+Guessing and flooding & Login and order lookup: 5 wrong tries, then a wait. Sign-up and coupon: 10
+    a minute. Chat: 20 messages a minute. \\ \hline
+Access & \texttt{/admin} requires the administrator role, checked before route model binding, so a
+    customer cannot even learn which record ids exist. Members open only their own orders. \\ \hline
+Error pages & Errors show a short page in the store's style without server details; the demo runs
+    with \texttt{APP\_DEBUG=false}. \\ \hline
+Passwords & Hashed with bcrypt; 8 to 64 characters with upper case, lower case, a number and a symbol;
+    a list of common passwords is refused, including look-alikes such as \texttt{P@ssw0rd}. \\ \hline
+\end{tabularx}
+
+\subsection{Automated tests}
+
+\texttt{php artisan test} runs 144 tests (feature and service tests) on a separate MySQL database,
+\path{voltcart_testing}. They cover the price and coupon rules, stock limits, the cart merge,
+checkout with both payment methods, the order code sequence, every status change and stock return,
+register and login rules, the administrator pages, the order lookup, the chat, the reports and the
+security review. All 144 pass on the code that is tagged \texttt{v1.0}. A fresh clone was also
+installed on 13/12/2026 following \path{DOCUMENTATION/SETUP.md} (\texttt{composer install},
+\texttt{migrate:fresh -{}-seed}, the tests and the main pages) without errors.
+
+\subsection{Manual test cases}
+
+\path{DOCUMENTATION/TEST_CASES.xlsx} has 55 test cases with the 10 required columns. On 13/12/2026
+all 55 were recorded as Pass, and each row names its evidence: a check of the page on the seeded
+database, a run in the browser, or the automated test that covers it. Problems found while testing
+were fixed before the feature freeze. Examples: system messages were in English while the site was in
+Vietnamese; opening the chat created an empty conversation; members could see the administrator's
+account name in the chat; the order lookup link on the confirmation page did not look like a link.
+
+% ---------------------------------------------------------------- 8
+\section{Team work, limits and next steps}
+
+\subsection{How the team worked}
+
+Each feature was built on its own branch and merged into \texttt{develop} through a pull request after
+review by the team leader; \texttt{main} was updated only at checkpoints (tags \texttt{cp2} and
+\texttt{v1.0}). Review notes were recorded for every pull request and fixed on the same branch before
+merging. In total there were 25 merges into \texttt{develop}.
+
+\begin{tabularx}{\linewidth}{|L{3.4cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Member} & \textbf{Main work} \\ \hline \endhead
+Nguyễn Công Thành & Database design, accounts and roles, pricing, cart, coupon and order services,
+    cart JSON API, order lookup, security review, chat backend, report service, tests, code review
+    and merging. \\ \hline
+Nguyễn Minh Mẫn & Customer design system and layout, home, product list and detail, cart, checkout and
+    confirmation pages with AJAX, chat window, order lookup pages, 404 page. \\ \hline
+Lương Nhất Khôi & Administrator layout, categories, products with images and specifications, orders and
+    status changes, customers with locking, coupons, paging and confirmations. \\ \hline
+Huỳnh Nhật Hòa & Sample data and seeders (40 products, 15 orders), profile and order history,
+    dashboard, test cases and their results, documentation. \\ \hline
+\end{tabularx}
+
+\subsection{Limits}
+
+\begin{itemize}
+  \item Payment is simulated; there is no payment gateway and no e-mail (order confirmation, password
+        recovery).
+  \item Revenue is counted on the day the order was placed, because orders do not store a completion
+        date.
+  \item Chat is refreshed by asking the server every 4 seconds, not pushed with WebSockets.
+  \item Customers cannot cancel an order themselves or change their password from the profile page.
+\end{itemize}
+
+\subsection{Next steps}
+
+With more time the team would add order e-mails and password recovery, a customer cancel button while
+the order is Pending, a completion date on orders for exact revenue, product reviews, and search
+suggestions while typing.
+
+% ---------------------------------------------------------------- appendix
+\clearpage
+\appendix
+\section*{Appendix (not counted in the 12 pages)}
+\addcontentsline{toc}{section}{Appendix}
+
+\subsection*{A. Checkout flow and database diagram}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{AD-04-checkout.pdf}
+\caption{Activity diagram AD-04: checkout for guests and members.}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.9\textheight,height=\linewidth,keepaspectratio,angle=90]{ERD-database.pdf}
+\caption{Entity relationship diagram (13 tables).}
+\end{figure}
+
+\subsection*{B. More screenshots}
+
+\begin{figure}[H]
+\centering
+\shot{c02-list-laptops}{0.48\linewidth}\hfill\shot{c09-lookup-form}{0.48\linewidth}
+\caption{Product list with the filter panel; order lookup form.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{a08-orders}{0.48\linewidth}\hfill\shot{a11-coupons}{0.48\linewidth}
+\caption{Administrator order list with search and status filter; coupons.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{u02-profile}{0.48\linewidth}\hfill\shot{c07b-checkout-bank}{0.48\linewidth}
+\caption{Member profile; checkout with the simulated bank transfer chosen.}
+\end{figure}
+
+\subsection*{C. Running the project}
+
+\begin{enumerate}
+  \item Install PHP 8.2 or newer, Composer and MySQL 8 (Laragon was used).
+  \item In \texttt{CODE/} run \texttt{composer install}, copy \texttt{.env.example} to
+        \texttt{.env}, set the database, then run \texttt{php artisan key:generate}.
+  \item \texttt{php artisan migrate:fresh -{}-seed} and \texttt{php artisan storage:link}.
+  \item Run \texttt{php artisan serve} and open \url{http://127.0.0.1:8000}. Demo accounts are
+        listed in \path{DOCUMENTATION/SETUP.md}.
+  \item Tests: create the database \path{voltcart_testing}, then run \texttt{php artisan test}.
+\end{enumerate}
+
+Without Laravel, \path{DATABASE/schema.sql} creates the tables and
+\path{DATABASE/sample-database-data.sql} loads the same sample data.
+
+\end{document}
