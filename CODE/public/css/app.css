@@ -3406,3 +3406,10 @@ textarea.form-control {
 
 /* Week 7: messages after a redirect, shown by layouts/app above the page */
 .flash-message { margin-top: 16px; }
+
+/* Week 8: the order lookup link on the guest confirmation page looked like plain text */
+.confirmation-header p a {
+    color: var(--brand);
+    font-weight: 600;
+    text-decoration: underline;
+}
