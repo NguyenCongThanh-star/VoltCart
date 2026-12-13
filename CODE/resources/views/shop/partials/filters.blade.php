@@ -63,7 +63,13 @@
     </details>
 
     <div class="filter-group">
-        <h3>Khoảng giá</h3>
+        <h3>Khoảng giá (₫)</h3>
+        <div class="price-sliders" hidden>
+            <input type="range" min="0" max="{{ $priceCeiling }}" step="100000" value="0"
+                   aria-label="Kéo chọn giá thấp nhất" data-field="min_price">
+            <input type="range" min="0" max="{{ $priceCeiling }}" step="100000" value="{{ $priceCeiling }}"
+                   aria-label="Kéo chọn giá cao nhất" data-field="max_price">
+        </div>
 
         <div class="price-range-fields">
             <input

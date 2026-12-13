@@ -35,9 +35,7 @@ class ProductController extends Controller
         'price-desc' => 'Price: high to low',
     ];
 
-    public function __construct(private readonly PricingService $pricing)
-    {
-    }
+    public function __construct(private readonly PricingService $pricing) {}
 
     /** GET /products?q=&category[]=&brand[]=&ram[]=&min_price=&max_price=&sort=&page= (category and brand are slugs) */
     public function index(Request $request): View
@@ -86,8 +84,13 @@ class ProductController extends Controller
 
         $products->getCollection()->each(fn (Product $p) => $this->addPrice($p, $user));
 
+        // Quick brand choices depend only on the category, not the selected brands.
+        $categoryProducts = $this->search(array_intersect_key($filters, ['category' => true]), $priceColumn);
+
         return view('shop.products.index', [
             'products' => $products,
+            'quickBrandIds' => $categoryProducts->reorder()->distinct()->pluck('brand_id'),
+            'priceCeiling' => max(100000, ceil($this->visibleProducts()->max($priceColumn) / 100000) * 100000),
             'filters' => $filters + ['sort' => 'newest'],
             'categories' => $this->activeCategories(),
             // Only brands that have products on show, so no filter option gives an empty list.

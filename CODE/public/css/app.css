@@ -3358,7 +3358,8 @@ textarea.form-control {
     gap: 8px;
 }
 
-.active-filters span {
+.active-filters button {
+    border: 0;
     margin-bottom: 12px;
     padding: 4px 10px;
     background: var(--brand-soft);

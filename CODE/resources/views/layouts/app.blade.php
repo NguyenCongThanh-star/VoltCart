@@ -14,6 +14,7 @@
     <link rel="apple-touch-icon" href="{{ asset('images/voltcart-avatar-blue.png') }}">
 
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/storefront.css') }}">
     @php
         $showChat = !auth()->user()?->isAdmin() && !request()->routeIs('login', 'register');
     @endphp
@@ -82,7 +83,7 @@
                            class="account-name"
                            title="{{ auth()->user()->name }}">
 
-                            Xin chào, {{ auth()->user()->name }}
+                            <x-shop-icon name="user" /> Xin chào, {{ auth()->user()->name }}
 
                         </a>
 
@@ -104,13 +105,13 @@
                 @else
 
                     <a href="{{ route('login') }}">
-                        Đăng nhập
+                        <x-shop-icon name="user" /> Đăng nhập
                     </a>
 
                 @endauth
 
                 <a href="{{ route('cart.index') }}">
-                    Giỏ hàng (<span id="cart-count">{{ $cartCount ?? 0 }}</span>)
+                    <x-shop-icon name="cart" /> Giỏ hàng (<span id="cart-count">{{ $cartCount ?? 0 }}</span>)
                 </a>
 
             </div>
@@ -127,22 +128,22 @@
 
             <a href="{{ route('home') }}"
                @class(['is-active' => request()->routeIs('home')])>
-                Trang chủ
+                <x-shop-icon name="home" /> Trang chủ
             </a>
 
             <a href="{{ route('products.index', ['category' => 'smartphones']) }}"
                @class(['is-active' => in_array('smartphones', $activeCategories, true)])>
-                Điện thoại
+                <x-shop-icon name="smartphones" /> Điện thoại
             </a>
 
             <a href="{{ route('products.index', ['category' => 'laptops']) }}"
                @class(['is-active' => in_array('laptops', $activeCategories, true)])>
-                Laptop
+                <x-shop-icon name="laptops" /> Laptop
             </a>
 
             <a href="{{ route('products.index', ['category' => 'accessories']) }}"
                @class(['is-active' => in_array('accessories', $activeCategories, true)])>
-                Phụ kiện
+                <x-shop-icon name="accessories" /> Phụ kiện
             </a>
 
             <a href="{{ route('products.index') }}"
@@ -150,7 +151,7 @@
                    'is-active' => request()->routeIs('products.index')
                    && empty($activeCategories)
                ])>
-                Tất cả sản phẩm
+                <x-shop-icon name="grid" /> Tất cả sản phẩm
             </a>
 
         </div>
@@ -206,6 +207,10 @@
         @include('shop.partials.chat')
     @endif
 
+    @if (request()->routeIs('home', 'products.index'))
+        <div class="cart-notice" data-url="{{ route('cart.items.store') }}" role="status" hidden></div>
+        <script src="{{ asset('js/quick-cart.js') }}" defer></script>
+    @endif
     @stack('scripts')
 
 </body>

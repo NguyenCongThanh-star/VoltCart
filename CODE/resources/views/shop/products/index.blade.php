@@ -13,18 +13,14 @@
         <span>Sản phẩm</span>
     </nav>
 
-    <div class="listing-heading">
-        <h1>Tất cả sản phẩm</h1>
-
-        <p class="text-muted">
-            Khám phá điện thoại, laptop và phụ kiện công nghệ.
-        </p>
+    <div id="catalog-header">
+        @include('shop.partials.catalog-header')
     </div>
 
     <div class="listing-layout">
 
         <details class="filter-panel product-filters" open>
-            <summary>Bộ lọc sản phẩm</summary>
+            <summary><x-shop-icon name="filter" /> Bộ lọc sản phẩm</summary>
             @include('shop.partials.filters')
         </details>
 
@@ -68,22 +64,22 @@
 
                 <div class="active-filters">
                     @if (isset($filters['q']))
-                        <span>Tìm kiếm: “{{ $filters['q'] }}”</span>
+                        <button type="button" data-clear="q">Tìm kiếm “{{ $filters['q'] }}”</button>
                     @endif
                     @foreach ($categories->whereIn('slug', $filters['category'] ?? []) as $category)
-                        <span>{{ $category->name }}</span>
+                        <button type="button" data-clear="category[]" value="{{ $category->slug }}">{{ $category->name }}</button>
                     @endforeach
                     @foreach ($brands->whereIn('slug', $filters['brand'] ?? []) as $brand)
-                        <span>{{ $brand->name }}</span>
+                        <button type="button" data-clear="brand[]" value="{{ $brand->slug }}">{{ $brand->name }}</button>
                     @endforeach
                     @foreach ($filters['ram'] ?? [] as $ram)
-                        <span>{{ $ram }} GB RAM</span>
+                        <button type="button" data-clear="ram[]" value="{{ $ram }}">{{ $ram }} GB RAM</button>
                     @endforeach
                     @isset($filters['min_price'])
-                        <span>Từ {{ number_format($filters['min_price'], 0, ',', '.') }} ₫</span>
+                        <button type="button" data-clear="min_price">Từ {{ number_format($filters['min_price'], 0, ',', '.') }} ₫</button>
                     @endisset
                     @isset($filters['max_price'])
-                        <span>Đến {{ number_format($filters['max_price'], 0, ',', '.') }} ₫</span>
+                        <button type="button" data-clear="max_price">Đến {{ number_format($filters['max_price'], 0, ',', '.') }} ₫</button>
                     @endisset
                 </div>
 
