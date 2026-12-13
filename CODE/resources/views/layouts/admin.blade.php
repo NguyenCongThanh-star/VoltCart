@@ -20,6 +20,8 @@
             ['admin.customers.index', 'admin.customers.*', 'Khách hàng'],
             ['admin.chat.index', 'admin.chat.*', 'Tin nhắn'],
             ['admin.coupons.index', 'admin.coupons.*', 'Mã giảm giá'],
+            ['admin.reports.revenue', 'admin.reports.revenue', 'Doanh thu'],
+            ['admin.reports.low-stock', 'admin.reports.low-stock', 'Sắp hết hàng'],
         ];
     @endphp
 
