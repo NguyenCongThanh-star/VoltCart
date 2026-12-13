@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureAccountIsActive
 {
-    public const MESSAGE = 'Your account is locked. Please contact the store.';
+    public const MESSAGE = 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ cửa hàng.';
 
     public function handle(Request $request, Closure $next): Response
     {

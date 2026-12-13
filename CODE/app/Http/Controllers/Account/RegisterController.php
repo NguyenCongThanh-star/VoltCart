@@ -38,7 +38,7 @@ class RegisterController extends Controller
         // The member logs in by themselves on the next page; the email is filled in for them.
         return redirect()
             ->route('login')
-            ->with('status', 'Registration successful. Please log in.')
+            ->with('status', 'Đăng ký thành công. Vui lòng đăng nhập.')
             ->withInput(['email' => $request->validated('email')]);
     }
 }

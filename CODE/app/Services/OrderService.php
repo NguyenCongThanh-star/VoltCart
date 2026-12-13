@@ -213,7 +213,7 @@ class OrderService
             if (! in_array($newStatus, $this->allowedNextStatuses($order), true)) {
                 throw new BusinessRuleException(
                     'INVALID_STATUS_CHANGE',
-                    sprintf('An order that is %s cannot be changed to %s.', $order->status, $newStatus),
+                    sprintf('Đơn hàng đang ở trạng thái "%s" không thể chuyển sang "%s".', $order->status, $newStatus),
                     'status',
                 );
             }

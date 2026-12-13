@@ -38,7 +38,7 @@ The layout must have `<meta name="csrf-token" content="{{ csrf_token() }}">` in 
 ```json
 {
   "ok": true,
-  "message": "Added to cart.",
+  "message": "Đã thêm sản phẩm vào giỏ hàng.",
   "cart": {
     "items": [
       {
@@ -85,7 +85,7 @@ The layout must have `<meta name="csrf-token" content="{{ csrf_token() }}">` in 
 {
   "ok": false,
   "code": "NOT_ENOUGH_STOCK",
-  "message": "Only 8 of iPhone 15 128GB left in stock. The maximum quantity is 8.",
+  "message": "Kho còn 8 sản phẩm iPhone 15 128GB. Tối đa 8 sản phẩm trong giỏ.",
   "errors": { "quantity": ["Only 8 of iPhone 15 128GB left in stock. The maximum quantity is 8."] },
   "cart": { "...": "the current cart, unchanged" },
   "notices": []
@@ -102,6 +102,8 @@ JavaScript should decide what to do from `code`; the wording of `message` may ch
 | 422 | `COUPON_INVALID` | The code does not exist or is switched off (R-12) | Show the error under the code box |
 | 422 | `COUPON_MIN_NOT_MET` | The subtotal is below the minimum; `message` says how much is missing | Show the error under the code box |
 | 404 | `NOT_IN_CART` | Changing or removing a product that is not in the cart | Redraw the cart from `cart` |
+| 403 | `ACCOUNT_LOCKED` | The account was locked while logged in (R-23); no `cart` | Go to `/login` |
+| 429 | `TOO_MANY_REQUESTS` | More than 10 coupon tries or 20 chat messages a minute; header `Retry-After` | Show `message`, try again later |
 | 419 | (Laravel) | Session expired, old CSRF token | Say "Your session has expired" and reload the page |
 | 500 | (Laravel) | Server error | Show a general error, keep the cart as it is |
 
@@ -134,7 +136,7 @@ Lines with a `problem` are not added to `subtotal`, and checkout is not possible
   function formatVnd(n) { return new Intl.NumberFormat('vi-VN').format(n) + ' ₫'; }
   ```
 - A missing value is `null`; fields are never left out.
-- Messages are in English for the whole site.
+- Messages are in **Vietnamese** for the whole site (decided in week 7; default validation messages are in `CODE/lang/vi/validation.php`).
 
 ## 7. Pages (not JSON)
 

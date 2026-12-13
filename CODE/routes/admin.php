@@ -42,7 +42,7 @@ Route::prefix('admin')
         Route::prefix('chat/{conversation}')->whereNumber('conversation')->name('chat.')
             ->controller(ChatMessagesController::class)->group(function () {
                 Route::get('/messages', 'messages')->name('messages');
-                Route::post('/messages', 'store')->name('store');
+                Route::post('/messages', 'store')->middleware('throttle:20,1')->name('store'); // review of PR #9 (C1)
                 Route::patch('/read', 'markAsRead')->name('read');
             });
 

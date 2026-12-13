@@ -5,6 +5,8 @@ use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -23,5 +25,17 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // "throttle" middleware: same JSON shape as the cart API (CART_API.md), in Vietnamese.
+        // A normal page gets resources/views/errors/429.blade.php instead.
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
+            if (! $request->expectsJson()) {
+                return null;
+            }
+
+            return response()->json([
+                'ok' => false,
+                'code' => 'TOO_MANY_REQUESTS',
+                'message' => 'Bạn thao tác quá nhanh. Vui lòng thử lại sau '.($e->getHeaders()['Retry-After'] ?? 60).' giây.',
+            ], 429, $e->getHeaders());
+        });
     })->create();

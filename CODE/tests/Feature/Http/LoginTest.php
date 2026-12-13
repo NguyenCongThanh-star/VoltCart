@@ -42,7 +42,7 @@ class LoginTest extends TestCase
 
         foreach ([[$member->email, 'Wrong#Pass2026'], ['nobody@voltcart.test', self::PASSWORD]] as [$email, $password]) {
             $this->post('/login', ['email' => $email, 'password' => $password])
-                ->assertSessionHasErrors(['email' => 'Incorrect email or password.']);
+                ->assertSessionHasErrors(['email' => 'Email hoặc mật khẩu không đúng.']);
         }
 
         $this->assertGuest();
@@ -70,7 +70,7 @@ class LoginTest extends TestCase
             ->assertSessionHasErrors('email');
 
         $this->assertGuest();
-        $this->assertStringContainsString('Too many login attempts', session('errors')->first('email'));
+        $this->assertStringContainsString('sai quá nhiều lần', session('errors')->first('email'));
     }
 
     public function test_account_locked_while_logged_in_is_logged_out_on_next_page(): void

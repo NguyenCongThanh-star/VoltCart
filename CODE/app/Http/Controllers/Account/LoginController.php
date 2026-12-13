@@ -45,7 +45,7 @@ class LoginController extends Controller
             // Same message for a wrong email and a wrong password,
             // so nobody can find out which emails have an account.
             throw ValidationException::withMessages([
-                'email' => 'Incorrect email or password.',
+                'email' => 'Email hoặc mật khẩu không đúng.',
             ]);
         }
 
@@ -75,7 +75,7 @@ class LoginController extends Controller
         $redirect = redirect()->intended(route('home'));
 
         return $merged
-            ? $redirect->with('status', 'The products you added before logging in are now in your cart.')
+            ? $redirect->with('status', 'Các sản phẩm bạn đã thêm trước khi đăng nhập đã được chuyển vào giỏ hàng.')
             : $redirect;
     }
 

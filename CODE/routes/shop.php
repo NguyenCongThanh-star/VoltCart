@@ -36,7 +36,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::middleware('auth')->prefix('chat')->name('chat.')->controller(ChatController::class)->group(function () {
     Route::get('/messages', 'messages')->name('messages');
-    Route::post('/messages', 'store')->name('store');
+    // Review of PR #9 (C1): at most 20 messages a minute.
+    Route::post('/messages', 'store')->middleware('throttle:20,1')->name('store');
     Route::patch('/read', 'markAsRead')->name('read');
 });
 
@@ -48,7 +49,8 @@ Route::prefix('cart')->name('cart.')->controller(CartController::class)->group(f
     Route::post('/items', 'store')->name('items.store');
     Route::patch('/items/{productId}', 'update')->whereNumber('productId')->name('items.update');
     Route::delete('/items/{productId}', 'destroy')->whereNumber('productId')->name('items.destroy');
-    Route::post('/coupon', 'applyCoupon')->name('coupon.store');
+    // Week 7 review: slows down guessing coupon codes.
+    Route::post('/coupon', 'applyCoupon')->middleware('throttle:10,1')->name('coupon.store');
     Route::delete('/coupon', 'removeCoupon')->name('coupon.destroy');
 });
 
