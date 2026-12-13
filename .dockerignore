@@ -1,0 +1,16 @@
+.git
+.claude
+CODE/vendor
+CODE/node_modules
+CODE/.env
+CODE/public/storage
+CODE/storage/app/public/*
+CODE/storage/framework/cache/data/*
+CODE/storage/framework/sessions/*
+CODE/storage/framework/views/*
+CODE/storage/logs/*
+DOCUMENTATION
+DATABASE
+VIDEO
+*.md
+!CODE/README.md
