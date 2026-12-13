@@ -41,7 +41,7 @@ class NotCommonPassword implements ValidationRule
         $password = mb_strtolower((string) $value);
 
         if (isset(self::list()[$password]) || $this->isWeakWordInDisguise($password)) {
-            $fail('This password is too common and easy to guess. Please choose another one.');
+            $fail('Mật khẩu này quá phổ biến và dễ đoán. Vui lòng chọn mật khẩu khác.');
         }
     }
 

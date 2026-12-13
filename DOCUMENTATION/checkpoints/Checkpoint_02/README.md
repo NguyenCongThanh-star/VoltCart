@@ -8,7 +8,7 @@ Repository: https://github.com/NguyenCongThanh-star/VoltCart
 | [`FUNCTIONAL_REQUIREMENTS.md`](FUNCTIONAL_REQUIREMENTS.md) | Final functional requirements, business rules and main user flows |
 | [`PROGRESS_NOTE.md`](PROGRESS_NOTE.md) | Completed work, current problems and next tasks |
 | [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) | Who presents and demonstrates what at session 06 |
-| [`../../TEST_CASES.xlsx`](../../TEST_CASES.xlsx) | QA test cases (10 required columns, 36 test cases across core flows) |
+| [`../../TEST_CASES.xlsx`](../../TEST_CASES.xlsx) | QA test cases (10 required columns, 55 test cases: core flows plus order lookup, chat, security and reports (week 7)) |
 | [`../../analysis/diagrams/use-case/UC-overview.pdf`](../../analysis/diagrams/use-case/UC-overview.pdf) | Use case diagram |
 | [`../../analysis/diagrams/`](../../analysis/diagrams/) | Activity, sequence and order-status diagrams of the main flows |
 | [`../../../DATABASE/ERD.md`](../../../DATABASE/ERD.md), [`ERD-database.pdf`](../../analysis/diagrams/erd/ERD-database.pdf) | Database design and ERD |

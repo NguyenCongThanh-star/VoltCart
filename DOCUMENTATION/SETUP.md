@@ -66,6 +66,12 @@ composer install
 php artisan migrate:fresh --seed
 ```
 
+Since week 7 the site is in Vietnamese: set `APP_LOCALE=vi` in your own `.env` (it is already in `.env.example`),
+otherwise the default form errors stay in English.
+
+For the demo and for any shared server, set `APP_DEBUG=false` in `.env`: a server error then shows the plain
+"Đã có lỗi xảy ra" page instead of the code, the SQL and the settings.
+
 ## Running the tests
 
 The tests use their own database, `voltcart_testing` (set in `CODE/phpunit.xml`), and rebuild it

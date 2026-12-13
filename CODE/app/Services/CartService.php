@@ -267,8 +267,8 @@ class CartService
             $notices[] = [
                 'code' => 'COUPON_REMOVED',
                 'message' => $coupon->is_active
-                    ? sprintf('Coupon %s was removed because the subtotal is below %s VND.', $coupon->code, CouponService::vnd($coupon->min_order_amount))
-                    : sprintf('Coupon %s was removed because it is no longer active.', $coupon->code),
+                    ? sprintf('Đã bỏ mã %s vì tạm tính chưa đủ %s ₫.', $coupon->code, CouponService::vnd($coupon->min_order_amount))
+                    : sprintf('Đã bỏ mã %s vì mã không còn hiệu lực.', $coupon->code),
             ];
             $coupon = null;
         }
@@ -311,7 +311,7 @@ class CartService
         $item = $cart->items()->where('product_id', $productId)->first();
 
         if (! $item) {
-            throw new BusinessRuleException('NOT_IN_CART', 'This product is not in your cart.', 'product_id', 404);
+            throw new BusinessRuleException('NOT_IN_CART', 'Sản phẩm không còn trong giỏ hàng.', 'product_id', 404);
         }
 
         return $item;
@@ -323,11 +323,11 @@ class CartService
         $product = Product::find($productId);
 
         if (! $product || ! $product->isVisible()) {
-            throw new BusinessRuleException('PRODUCT_UNAVAILABLE', 'This product is no longer available.', 'product_id');
+            throw new BusinessRuleException('PRODUCT_UNAVAILABLE', 'Sản phẩm đã ngừng kinh doanh.', 'product_id');
         }
 
         if (! $product->isInStock()) {
-            throw new BusinessRuleException('PRODUCT_UNAVAILABLE', $product->name.' is out of stock.', 'product_id');
+            throw new BusinessRuleException('PRODUCT_UNAVAILABLE', $product->name.' đã hết hàng.', 'product_id');
         }
 
         return $product;
@@ -339,7 +339,7 @@ class CartService
         if ($quantity > $product->stock) {
             throw new BusinessRuleException(
                 'NOT_ENOUGH_STOCK',
-                sprintf('Only %d of %s left in stock. The maximum quantity is %d.', $product->stock, $product->name, $product->stock),
+                sprintf('Kho còn %d sản phẩm %s. Tối đa %d sản phẩm trong giỏ.', $product->stock, $product->name, $product->stock),
                 'quantity',
             );
         }

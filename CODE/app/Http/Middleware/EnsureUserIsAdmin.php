@@ -19,7 +19,7 @@ class EnsureUserIsAdmin
         $user = $request->user();
 
         if (! $user || ! $user->isAdmin()) {
-            abort(403, 'Administrators only.');
+            abort(403, 'Chỉ quản trị viên mới được vào trang này.');
         }
 
         return $next($request);

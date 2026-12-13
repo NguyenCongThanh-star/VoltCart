@@ -10,8 +10,17 @@
     <meta name="description" content="VoltCart - cửa hàng điện thoại, laptop và phụ kiện công nghệ.">
 
     <title>@yield('title', 'VoltCart - Technology for Everyone')</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('images/voltcart-64.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/voltcart-180.png') }}">
 
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/storefront.css') }}">
+    @php
+        $showChat = !auth()->user()?->isAdmin() && !request()->routeIs('login', 'register');
+    @endphp
+    @if ($showChat)
+        <link rel="stylesheet" href="{{ asset('css/chat.css') }}">
+    @endif
 
     @stack('styles')
 </head>
@@ -41,7 +50,7 @@
                href="{{ route('home') }}"
                aria-label="VoltCart - Trang chủ">
 
-                <span class="brand-icon" aria-hidden="true">⚡</span>
+                <x-brand-icon class="brand-icon" />
                 <span>VoltCart</span>
             </a>
 
@@ -54,7 +63,7 @@
                     type="search"
                     name="q"
                     value="{{ is_string(request('q')) ? request('q') : '' }}"
-                    placeholder="Bạn cần tìm điện thoại, laptop...?"
+                    placeholder="Tìm sản phẩm, hãng…"
                     aria-label="Tìm kiếm sản phẩm"
                 >
 
@@ -74,7 +83,7 @@
                            class="account-name"
                            title="{{ auth()->user()->name }}">
 
-                            Xin chào, {{ auth()->user()->name }}
+                            <x-shop-icon name="user" /> Xin chào, {{ auth()->user()->name }}
 
                         </a>
 
@@ -96,13 +105,13 @@
                 @else
 
                     <a href="{{ route('login') }}">
-                        Đăng nhập
+                        <x-shop-icon name="user" /> Đăng nhập
                     </a>
 
                 @endauth
 
                 <a href="{{ route('cart.index') }}">
-                    Giỏ hàng (<span id="cart-count">{{ $cartCount ?? 0 }}</span>)
+                    <x-shop-icon name="cart" /> Giỏ hàng (<span id="cart-count">{{ $cartCount ?? 0 }}</span>)
                 </a>
 
             </div>
@@ -119,22 +128,22 @@
 
             <a href="{{ route('home') }}"
                @class(['is-active' => request()->routeIs('home')])>
-                Trang chủ
+                <x-shop-icon name="home" /> Trang chủ
             </a>
 
             <a href="{{ route('products.index', ['category' => 'smartphones']) }}"
                @class(['is-active' => in_array('smartphones', $activeCategories, true)])>
-                Điện thoại
+                <x-shop-icon name="smartphones" /> Điện thoại
             </a>
 
             <a href="{{ route('products.index', ['category' => 'laptops']) }}"
                @class(['is-active' => in_array('laptops', $activeCategories, true)])>
-                Laptop
+                <x-shop-icon name="laptops" /> Laptop
             </a>
 
             <a href="{{ route('products.index', ['category' => 'accessories']) }}"
                @class(['is-active' => in_array('accessories', $activeCategories, true)])>
-                Phụ kiện
+                <x-shop-icon name="accessories" /> Phụ kiện
             </a>
 
             <a href="{{ route('products.index') }}"
@@ -142,13 +151,25 @@
                    'is-active' => request()->routeIs('products.index')
                    && empty($activeCategories)
                ])>
-                Tất cả sản phẩm
+                <x-shop-icon name="grid" /> <span>Tất cả<span class="nav-products-label"> sản phẩm</span></span>
             </a>
 
         </div>
     </nav>
 
     <main>
+        {{-- Messages after a redirect (e.g. "your guest cart was merged" after logging in).
+             The login, profile and cart pages show them in their own place. --}}
+        @unless (request()->routeIs('login', 'account.profile.*', 'cart.index'))
+            @foreach (['status' => 'alert-success', 'error' => 'alert-error'] as $key => $class)
+                @if (session($key))
+                    <div class="site-container">
+                        <div class="alert {{ $class }} flash-message" role="{{ $key === 'error' ? 'alert' : 'status' }}">{{ session($key) }}</div>
+                    </div>
+                @endif
+            @endforeach
+        @endunless
+
         @yield('content')
     </main>
 
@@ -157,7 +178,7 @@
         <div class="footer-content">
 
             <div>
-                <h2>⚡ VoltCart</h2>
+                <h2 class="footer-brand"><x-brand-icon class="brand-icon" /> VoltCart</h2>
                 <p>Technology for Everyone</p>
                 <p>Công nghệ phù hợp cho học tập và công việc.</p>
             </div>
@@ -176,6 +197,9 @@
 
             <div>
                 <h3>Hỗ trợ khách hàng</h3>
+                <p>
+                    <a href="{{ route('order-lookup.create') }}">Tra cứu đơn hàng</a>
+                </p>
                 <p>Hướng dẫn mua hàng</p>
                 <p>Chính sách giao hàng</p>
             </div>
@@ -194,6 +218,14 @@
 
     </footer>
 
+    @if ($showChat)
+        @include('shop.partials.chat')
+    @endif
+
+    @if (request()->routeIs('home', 'products.index'))
+        <div class="cart-notice" data-url="{{ route('cart.items.store') }}" role="status" hidden></div>
+        <script src="{{ asset('js/quick-cart.js') }}" defer></script>
+    @endif
     @stack('scripts')
 
 </body>

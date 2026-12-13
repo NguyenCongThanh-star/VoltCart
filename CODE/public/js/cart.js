@@ -16,12 +16,10 @@ const couponError = document.getElementById('coupon-error');
 
 const checkoutButton = document.getElementById('checkout-button');
 
-function money(value) {
-    if (typeof window.formatVnd === 'function') {
-        return window.formatVnd(value);
-    }
+const currency = new Intl.NumberFormat('vi-VN');
 
-    return new Intl.NumberFormat('vi-VN').format(value) + ' ₫';
+function money(value) {
+    return currency.format(value) + ' ₫';
 }
 
 function escapeHtml(value) {
@@ -98,7 +96,7 @@ function renderCart() {
     document.getElementById('cart-item-count').textContent =
         cart.count + ' sản phẩm';
 
-    cartItems.innerHTML = '';
+    const rows = document.createDocumentFragment();
 
     cart.items.forEach(item => {
         const id = Number(item.product_id);
@@ -206,8 +204,9 @@ function renderCart() {
             </div>
         `;
 
-        cartItems.appendChild(row);
+        rows.appendChild(row);
     });
+    cartItems.replaceChildren(rows);
 
     document.getElementById('cart-subtotal').textContent =
         money(cart.subtotal);
@@ -315,10 +314,8 @@ async function cartRequest(url, method, body = null) {
 
         const data = await response.json();
 
-        if (data.cart) {
-            cart = data.cart;
-            renderCart();
-        }
+        // setBusy(false) renders the updated cart once, including disabled controls.
+        if (data.cart) cart = data.cart;
 
         if (Array.isArray(data.notices)) {
             renderNotices(data.notices);
@@ -346,6 +343,16 @@ async function cartRequest(url, method, body = null) {
                 case 'PRODUCT_UNAVAILABLE':
                 case 'NOT_IN_CART':
                     showMessage(data.message, 'error');
+                    break;
+
+                // R-23: the account was locked while logged in; the server has logged it out.
+                case 'ACCOUNT_LOCKED':
+                    showMessage(data.message, 'error');
+                    setTimeout(() => location.assign('/login'), 1500);
+                    break;
+
+                case 'TOO_MANY_REQUESTS':
+                    couponError.textContent = data.message;
                     break;
 
                 default:
@@ -497,3 +504,8 @@ checkoutButton.addEventListener('click', () => {
 renderCart();
 
 renderNotices(window.cartInitialData.notices);
+
+// A restored page may contain a cart that was already checked out.
+window.addEventListener('pageshow', event => {
+    if (event.persisted) location.reload();
+});

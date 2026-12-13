@@ -67,7 +67,7 @@ class AppServiceProvider extends ServiceProvider
                     // bcrypt ignores everything after 72 bytes, so refuse longer passwords.
                     function (string $attribute, mixed $value, \Closure $fail) {
                         if (strlen((string) $value) > 72) {
-                            $fail('The password is too long. Use fewer accented letters or a shorter password.');
+                            $fail('Mật khẩu quá dài. Hãy dùng mật khẩu ngắn hơn hoặc ít chữ có dấu hơn.');
                         }
                     },
                 ]);
