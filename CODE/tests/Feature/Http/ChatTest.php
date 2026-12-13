@@ -5,12 +5,12 @@ namespace Tests\Feature\Http;
 use App\Models\Message;
 use App\Models\User;
 use App\Services\CartService;
-use Tests\Support\UsesChatDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ChatTest extends TestCase
 {
-    use UsesChatDatabase;
+    use RefreshDatabase; // same MySQL test database as the rest of the suite (review of PR #9, C2)
 
     public function test_admin_can_open_the_inbox_from_the_dashboard(): void
     {
@@ -83,9 +83,10 @@ class ChatTest extends TestCase
         $this->actingAs(User::factory()->create(['status' => User::STATUS_LOCKED])->refresh())
             ->getJson('/chat/messages')->assertForbidden()->assertJsonPath('code', 'ACCOUNT_LOCKED');
         $this->actingAs(User::factory()->create()->refresh())->getJson('/admin/chat')->assertForbidden();
-        $this->postJson('/chat/messages', ['body' => 'Private'])->assertCreated();
-        $this->actingAs(User::factory()->create()->refresh())->getJson('/admin/chat/1/messages')->assertForbidden();
-        $this->getJson('/chat/messages?conversation_id=1')->assertOk()->assertJsonCount(0, 'messages');
+        $private = $this->postJson('/chat/messages', ['body' => 'Private'])->assertCreated()->json('message.conversation_id');
+        // Real id of that conversation: on MySQL ids keep counting between tests, so 1 may not exist.
+        $this->actingAs(User::factory()->create()->refresh())->getJson("/admin/chat/{$private}/messages")->assertForbidden();
+        $this->getJson("/chat/messages?conversation_id={$private}")->assertOk()->assertJsonCount(0, 'messages');
         $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN])->refresh())
             ->getJson('/admin/chat/999/messages')->assertNotFound();
         $this->getJson('/chat/messages')->assertForbidden();

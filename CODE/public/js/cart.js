@@ -345,6 +345,16 @@ async function cartRequest(url, method, body = null) {
                     showMessage(data.message, 'error');
                     break;
 
+                // R-23: the account was locked while logged in; the server has logged it out.
+                case 'ACCOUNT_LOCKED':
+                    showMessage(data.message, 'error');
+                    setTimeout(() => location.assign('/login'), 1500);
+                    break;
+
+                case 'TOO_MANY_REQUESTS':
+                    couponError.textContent = data.message;
+                    break;
+
                 default:
                     showMessage(
                         data.message || 'Không thể cập nhật giỏ hàng.',

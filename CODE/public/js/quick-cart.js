@@ -41,6 +41,10 @@
                 link.href = document.querySelector('#cart-count').closest('a').href;
                 link.textContent = 'Xem giỏ hàng';
                 notice.append(' · ', link);
+            } else if (data.code === 'ACCOUNT_LOCKED') {
+                // R-23: locked while logged in; the server has logged the account out.
+                notice.textContent = data.message;
+                setTimeout(() => location.assign('/login'), 1500);
             } else if (data.code === 'NOT_ENOUGH_STOCK' || data.code === 'PRODUCT_UNAVAILABLE') {
                 unavailable = data.code === 'PRODUCT_UNAVAILABLE';
                 notice.textContent = data.message;
