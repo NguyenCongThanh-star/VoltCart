@@ -26,6 +26,9 @@ class ReportService
     // A product with this many or fewer left is "running low" (M-03).
     public const LOW_STOCK_LIMIT = 5;
 
+    // How the revenue report groups its rows.
+    public const GROUPS = ['day' => 'Theo ngày', 'week' => 'Theo tuần', 'month' => 'Theo tháng'];
+
     /**
      * The four headline numbers of the dashboard.
      *
@@ -47,7 +50,7 @@ class ReportService
      * Completed orders and revenue for each day from $from to $to (both included).
      * Days without a completed order are listed with 0, so a table or chart has no gaps.
      *
-     * @return list<array{date: string, orders: int, revenue: int}>
+     * @return list<array{date: string, label: string, orders: int, revenue: int}>
      */
     public function revenueByDay(CarbonImmutable $from, CarbonImmutable $to): array
     {
@@ -64,12 +67,46 @@ class ReportService
             $key = $day->toDateString();
             $days[] = [
                 'date' => $key,
+                'label' => $day->format('d/m/Y'),
                 'orders' => (int) ($rows[$key]->orders ?? 0),
                 'revenue' => (int) ($rows[$key]->revenue ?? 0),
             ];
         }
 
         return $days;
+    }
+
+    /**
+     * Same figures grouped by day, by week (Monday to Sunday) or by calendar month.
+     * A week or month cut by the range only counts the days inside the range, and its label says so.
+     *
+     * @return list<array{date: string, label: string, orders: int, revenue: int}>
+     */
+    public function revenueByPeriod(CarbonImmutable $from, CarbonImmutable $to, string $group = 'day'): array
+    {
+        $days = $this->revenueByDay($from, $to);
+        if ($group === 'day') {
+            return $days;
+        }
+
+        $buckets = [];
+        foreach ($days as $day) {
+            $date = CarbonImmutable::parse($day['date']);
+            $key = $group === 'week' ? $date->startOfWeek()->toDateString() : $date->format('Y-m');
+            $buckets[$key] ??= ['first' => $date, 'last' => $date, 'orders' => 0, 'revenue' => 0];
+            $buckets[$key]['last'] = $date;
+            $buckets[$key]['orders'] += $day['orders'];
+            $buckets[$key]['revenue'] += $day['revenue'];
+        }
+
+        return array_values(array_map(fn (array $b) => [
+            'date' => $b['first']->toDateString(),
+            'label' => $group === 'week'
+                ? $b['first']->format('d/m').' – '.$b['last']->format('d/m/Y')
+                : 'Tháng '.$b['first']->format('m/Y'),
+            'orders' => $b['orders'],
+            'revenue' => $b['revenue'],
+        ], $buckets));
     }
 
     /**

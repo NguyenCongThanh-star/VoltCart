@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-{{-- Q-11 revenue report. Receives $from, $to (CarbonImmutable), $days, $totalOrders, $totalRevenue. --}}
+{{-- Q-11 revenue report. Receives $from, $to (CarbonImmutable), $days, $group, $groups, $totalOrders, $totalRevenue. --}}
 
 @section('title', 'Báo cáo doanh thu')
 @section('heading', 'Báo cáo doanh thu')
@@ -12,6 +12,13 @@
         </label>
         <label>Đến ngày
             <input type="date" name="to" value="{{ old('to', $to->toDateString()) }}" class="form-control">
+        </label>
+        <label>Nhóm
+            <select name="group" class="form-control">
+                @foreach ($groups as $value => $text)
+                    <option value="{{ $value }}" @selected($group === $value)>{{ $text }}</option>
+                @endforeach
+            </select>
         </label>
         <button type="submit" class="btn btn-primary">Xem</button>
     </form>

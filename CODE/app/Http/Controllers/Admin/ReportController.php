@@ -14,16 +14,19 @@ class ReportController extends Controller
 {
     public function __construct(private readonly ReportService $reports) {}
 
-    /** GET /admin/reports/revenue?from=&to= */
+    /** GET /admin/reports/revenue?from=&to=&group= */
     public function revenue(RevenueReportRequest $request): View
     {
         [$from, $to] = $request->range();
-        $days = $this->reports->revenueByDay($from, $to);
+        $group = $request->group();
+        $days = $this->reports->revenueByPeriod($from, $to, $group);
 
         return view('admin.reports.revenue', [
             'from' => $from,
             'to' => $to,
             'days' => $days,
+            'group' => $group,
+            'groups' => ReportService::GROUPS,
             'totalOrders' => array_sum(array_column($days, 'orders')),
             'totalRevenue' => array_sum(array_column($days, 'revenue')),
         ]);

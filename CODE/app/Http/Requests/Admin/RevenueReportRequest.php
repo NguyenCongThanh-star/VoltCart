@@ -3,10 +3,12 @@
 namespace App\Http\Requests\Admin;
 
 use Carbon\CarbonImmutable;
+use App\Services\ReportService;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
- * GET /admin/reports/revenue?from=YYYY-MM-DD&to=YYYY-MM-DD (Q-11).
+ * GET /admin/reports/revenue?from=YYYY-MM-DD&to=YYYY-MM-DD&group=day|week|month (Q-11).
  * Both dates are optional: the default is the last 30 days. At most one year at a time.
  */
 class RevenueReportRequest extends FormRequest
@@ -28,6 +30,7 @@ class RevenueReportRequest extends FormRequest
         return [
             'from' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'group' => ['nullable', Rule::in(array_keys(ReportService::GROUPS))],
         ];
     }
 
@@ -55,6 +58,11 @@ class RevenueReportRequest extends FormRequest
                 $v->errors()->add('to', 'Mỗi lần xem tối đa '.self::MAX_DAYS.' ngày.');
             }
         });
+    }
+
+    public function group(): string
+    {
+        return $this->input('group') ?: 'day';
     }
 
     /** @return array{0: CarbonImmutable, 1: CarbonImmutable} */

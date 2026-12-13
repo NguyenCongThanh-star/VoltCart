@@ -74,9 +74,9 @@ class AdminReportsTest extends TestCase
 
         $days = $reports->revenueByDay(CarbonImmutable::parse('2026-12-10'), CarbonImmutable::parse('2026-12-12'));
         $this->assertSame([
-            ['date' => '2026-12-10', 'orders' => 1, 'revenue' => 2_030_000],
-            ['date' => '2026-12-11', 'orders' => 0, 'revenue' => 0],
-            ['date' => '2026-12-12', 'orders' => 2, 'revenue' => 3_830_000],
+            ['date' => '2026-12-10', 'label' => '10/12/2026', 'orders' => 1, 'revenue' => 2_030_000],
+            ['date' => '2026-12-11', 'label' => '11/12/2026', 'orders' => 0, 'revenue' => 0],
+            ['date' => '2026-12-12', 'label' => '12/12/2026', 'orders' => 2, 'revenue' => 3_830_000],
         ], $days);
     }
 
@@ -111,6 +111,26 @@ class AdminReportsTest extends TestCase
             ->assertOk()
             ->assertViewHas('totalOrders', 2)
             ->assertViewHas('days', fn ($days) => count($days) === 30 && end($days)['date'] === '2026-12-13');
+    }
+
+    public function test_revenue_can_be_grouped_by_week_and_month(): void
+    {
+        $this->order(Order::STATUS_COMPLETED, '2026-11-30 12:00'); // Monday, week of 30/11
+        $this->order(Order::STATUS_COMPLETED, '2026-12-06 12:00'); // Sunday, same week
+        $this->order(Order::STATUS_COMPLETED, '2026-12-07 12:00'); // Monday, next week
+
+        $this->actingAs($this->admin)->get('/admin/reports/revenue?from=2026-11-30&to=2026-12-13&group=week')
+            ->assertOk()
+            ->assertViewHas('days', fn ($rows) => array_column($rows, 'orders') === [2, 1]
+                && $rows[0]['label'] === '30/11 – 06/12/2026')
+            ->assertViewHas('totalRevenue', 3 * 2_030_000);
+
+        $this->get('/admin/reports/revenue?from=2026-11-30&to=2026-12-13&group=month')
+            ->assertOk()
+            ->assertViewHas('days', fn ($rows) => array_column($rows, 'label') === ['Tháng 11/2026', 'Tháng 12/2026']
+                && array_column($rows, 'orders') === [1, 2]);
+
+        $this->get('/admin/reports/revenue?group=year')->assertSessionHasErrors('group');
     }
 
     public function test_revenue_report_refuses_bad_dates(): void
