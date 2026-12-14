@@ -143,7 +143,7 @@ C-09 & Member price from the product list to the order & Done & Thành \\ \hline
 C-10, C-11 & Cart without page reload (AJAX); quantity limited by stock & Done & Thành, Mẫn \\ \hline
 C-12 to C-16 & Checkout, coupon, order summary, COD or transfer, confirmation with order code & Done & Thành, Mẫn \\ \hline
 C-18 & Messages for success, wrong input, no results and errors & Done & Mẫn, Thành \\ \hline
-Q-01, Q-02 & Administrator-only area; dashboard with totals and sales by day & Done & Khôi, Hòa \\ \hline
+Q-01, Q-02 & Administrator-only area; dashboard with totals and sales by day & Done & Thành, Khôi, Hòa \\ \hline
 Q-03 to Q-06 & Categories; products with images, specifications and two prices; search; safe delete & Done & Khôi \\ \hline
 Q-07, Q-08 & Order list with search and status filter; status changes; stock returned on cancel & Done & Khôi, Thành \\ \hline
 Q-09, Q-10 & Customers with lock and unlock; coupons with switch on and off & Done & Khôi \\ \hline
@@ -334,8 +334,9 @@ for a chosen date range, grouped by day; week and month grouping are also availa
 \begin{figure}[H]
 \centering
 \shot{a05-products}{0.48\linewidth}\hfill\shot{a06-product-edit}{0.48\linewidth}
-\caption{Product list with search, status and both prices (left). Product form with images,
-specification lines, guest and member price; a member price above the guest price is refused (right).}
+\caption{Product list with search, status and both prices (left). Product form with guest and member
+price, stock, status and specification lines; images are uploaded further down the same form, and a
+member price above the guest price is refused (right).}
 \end{figure}
 
 \begin{figure}[H]
@@ -353,7 +354,8 @@ unlock (right).}
 
 A product that appears in an order cannot be deleted: the page explains why and suggests setting it to
 Hidden, which removes it from the store but keeps the order history correct. Coupons are switched off
-in the same way instead of being deleted.
+in the same way instead of being deleted. A category that still has products cannot be deleted
+either; it is switched off instead. The category, order list and coupon screens are in Appendix B.
 
 % ---------------------------------------------------------------- 7
 \section{Security and testing}
@@ -469,6 +471,12 @@ suggestions while typing.
 \centering
 \shot{a08-orders}{0.48\linewidth}\hfill\shot{a11-coupons}{0.48\linewidth}
 \caption{Administrator order list with search and status filter; coupons.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\shot{a07-categories}{0.48\linewidth}
+\caption{Administrator categories with the number of products in each.}
 \end{figure}
 
 \begin{figure}[H]

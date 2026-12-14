@@ -42,8 +42,11 @@
         @if ($nextStatuses !== [])
             <div class="admin-toolbar" style="margin-top: var(--space-4)">
                 @foreach ($nextStatuses as $next)
+                    {{-- Every step is one way (R-17 to R-19), so each one asks first. --}}
                     <form action="{{ route('admin.orders.status', $order) }}" method="POST"
-                          @if ($next === \App\Models\Order::STATUS_CANCELLED) onsubmit="return confirm('Huỷ đơn này và trả hàng về kho?')" @endif>
+                          onsubmit="return confirm('{{ $next === \App\Models\Order::STATUS_CANCELLED
+                              ? 'Huỷ đơn này và trả hàng về kho?'
+                              : 'Chuyển đơn sang “'.$statusLabels[$next].'”? Không thể quay lại bước trước.' }}')">
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="status" value="{{ $next }}">
