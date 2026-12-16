@@ -67,6 +67,9 @@
     {{\setlength{\fboxsep}{0pt}\fcolorbox{gray!40}{white}{\includegraphics[width=#2]{#1.jpg}}}}%
     {{\setlength{\fboxsep}{0pt}\fcolorbox{gray!60}{gray!8}{\parbox[c][0.28\linewidth][c]{#2}{\centering\small Screenshot \texttt{#1} to be added}}}}}
 
+% Long \path{} names: let TeX stretch the spaces instead of running into the margin.
+\setlength{\emergencystretch}{3em}
+
 \begin{document}
 
 % ---------------------------------------------------------------- cover
@@ -117,7 +120,7 @@ Delivery and coupon & Fixed delivery fee of 30{,}000 VND. Coupon \texttt{VOLT200
 Payment & Simulated: cash on delivery (COD) or bank transfer; no payment gateway. \\ \hline
 Technology & Laravel 11 on PHP 8.3, MySQL 8.4 (Laragon), Blade templates, hand-written CSS and
     plain JavaScript with \texttt{fetch()}. \\ \hline
-Size at \texttt{v1.0} & 60 routes, 13 application tables, 40 sample products, 144 automated tests,
+Size at \texttt{v1.0} & 60 routes, 13 application tables, 43 sample products, 145 automated tests,
     55 manual test cases. \\ \hline
 \end{tabularx}
 
@@ -381,18 +384,18 @@ Passwords & Hashed with bcrypt; 8 to 64 characters with upper case, lower case, 
 
 \subsection{Automated tests}
 
-\texttt{php artisan test} runs 144 tests (feature and service tests) on a separate MySQL database,
+\texttt{php artisan test} runs 145 tests (feature and service tests) on a separate MySQL database,
 \path{voltcart_testing}. They cover the price and coupon rules, stock limits, the cart merge,
 checkout with both payment methods, the order code sequence, every status change and stock return,
 register and login rules, the administrator pages, the order lookup, the chat, the reports and the
-security review. All 144 pass on the code that is tagged \texttt{v1.0}. A fresh clone was also
+security review. All 145 pass on the code that is tagged \texttt{v1.0}. A fresh clone was also
 installed on 13/12/2026 following \path{DOCUMENTATION/SETUP.md} (\texttt{composer install},
 \texttt{migrate:fresh -{}-seed}, the tests and the main pages) without errors.
 
 \subsection{Manual test cases}
 
 \path{DOCUMENTATION/TEST_CASES.xlsx} has 55 test cases with the 10 required columns. On 13/12/2026
-all 55 were recorded as Pass, and each row names its evidence: a check of the page on the seeded
+all 55 were recorded as Pass (re-checked on 15/12/2026 after the last sample data change), and each row names its evidence: a check of the page on the seeded
 database, a run in the browser, or the automated test that covers it. Problems found while testing
 were fixed before the feature freeze. Examples: system messages were in English while the site was in
 Vietnamese; opening the chat created an empty conversation; members could see the administrator's
@@ -418,7 +421,7 @@ Nguyễn Minh Mẫn & Customer design system and layout, home, product list and 
     confirmation pages with AJAX, chat window, order lookup pages, 404 page. \\ \hline
 Lương Nhất Khôi & Administrator layout, categories, products with images and specifications, orders and
     status changes, customers with locking, coupons, paging and confirmations. \\ \hline
-Huỳnh Nhật Hòa & Sample data and seeders (40 products, 15 orders), profile and order history,
+Huỳnh Nhật Hòa & Sample data and seeders (43 products, 15 orders), profile and order history,
     dashboard, test cases and their results, documentation. \\ \hline
 \end{tabularx}
 
@@ -497,7 +500,10 @@ suggestions while typing.
   \item Tests: create the database \path{voltcart_testing}, then run \texttt{php artisan test}.
 \end{enumerate}
 
-Without Laravel, \path{DATABASE/schema.sql} creates the tables and
-\path{DATABASE/sample-database-data.sql} loads the same sample data.
+Without Laravel, two files rebuild the same database:
+\begin{itemize}
+    \item \path{DATABASE/schema.sql} creates the tables;
+    \item \path{DATABASE/sample-database-data.sql} loads the same sample data.
+\end{itemize}
 
 \end{document}

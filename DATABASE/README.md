@@ -4,7 +4,7 @@
 |---|---|
 | [`ERD.md`](ERD.md) | Database design: 13 tables, relationships, constraints, BCNF keys and dependencies |
 | [`schema.sql`](schema.sql) | MySQL schema exported from the Laravel migrations |
-| [`sample-database-data.sql`](sample-database-data.sql) | Full database with the sample data (40 products, 15 orders, 5 accounts, 1 coupon, 1 chat), exported after `php artisan migrate:fresh --seed` |
+| [`sample-database-data.sql`](sample-database-data.sql) | Full database with the sample data (43 products, 15 orders, 5 accounts, 1 coupon, 1 chat), exported after `php artisan migrate:fresh --seed` |
 
 The ERD diagram is in `DOCUMENTATION/analysis/diagrams/erd/ERD-database.pdf`.
 
