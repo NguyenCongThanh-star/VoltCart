@@ -86,7 +86,7 @@ Save: Railway redeploys. The first start loads the sample data (about a minute).
 
 | Task | How |
 |---|---|
-| Deploy a new version | Merge into `main` and push; Railway builds it. |
+| Deploy a new version | Merge into `main` and push. Railway builds it by itself only when its GitHub app can see the repository (railway.com → Account → GitHub). Otherwise run `railway service redeploy --service voltcart --from-source --yes`, or the deploy script again. |
 | Reset to the sample data | VoltCart service → **⋮ → Shell** (or `railway ssh`): `cd /app/CODE && php artisan migrate:fresh --seed --force`. This deletes all orders and accounts created on the site. |
 | A product image is missing | The volume was not mounted when the data was seeded: check the mount path, then reset as above. |
 | 500 error | Read the logs. Most often `APP_KEY` is missing or the `DB_` variables are wrong. |
