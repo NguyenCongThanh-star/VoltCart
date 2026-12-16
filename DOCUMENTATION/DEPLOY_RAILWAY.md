@@ -12,6 +12,18 @@ What happens on each start (`deploy/start.sh`):
 
 Later deploys keep the orders, accounts and images created on the site.
 
+## Quick way: the deploy script
+
+`deploy/railway-deploy.ps1` does sections 1 to 3 with the Railway CLI: sign-in (in the browser),
+project, MySQL, app service from GitHub, volume, domain, variables (it creates `APP_KEY` and never
+prints it), deploy, then waits until the site answers. Run it from the repository root:
+
+```
+powershell -ExecutionPolicy Bypass -File deploy\railway-deploy.ps1
+```
+
+It can be run again: steps already done are skipped. If the CLI asks a question, press Esc or Enter.
+
 ## 1. Create the project (once)
 
 1. Sign in to https://railway.com with GitHub.
@@ -87,7 +99,7 @@ Needs Docker Desktop running. From the repository root:
 docker build -t voltcart:local .
 docker network create vc-test
 docker run -d --name vc-mysql --network vc-test -e MYSQL_ROOT_PASSWORD=testroot -e MYSQL_DATABASE=voltcart mysql:8.4
-docker run -d --name vc-app --network vc-test -p 8090:8080 -e APP_KEY=<a key> -e APP_ENV=production -e APP_DEBUG=false -e APP_URL=http://localhost:8090 -e APP_LOCALE=vi -e DB_HOST=vc-mysql -e DB_DATABASE=voltcart -e DB_USERNAME=root -e DB_PASSWORD=testroot -e SESSION_DRIVER=database -e CACHE_STORE=database -e LOG_CHANNEL=stderr voltcart:local
+docker run -d --name vc-app --network vc-test -p 8090:8080 -e APP_KEY=<a key> -e APP_ENV=production -e APP_DEBUG=false -e APP_URL=http://localhost:8090 -e APP_LOCALE=vi -e DB_CONNECTION=mysql -e DB_HOST=vc-mysql -e DB_DATABASE=voltcart -e DB_USERNAME=root -e DB_PASSWORD=testroot -e SESSION_DRIVER=database -e CACHE_STORE=database -e LOG_CHANNEL=stderr voltcart:local
 ```
 
 Open http://localhost:8090 after about a minute (`docker logs vc-app` shows the progress).
