@@ -6,7 +6,7 @@ The image is built from the root (not `CODE/`) because the seeders read `DATA/sa
 What happens on each start (`deploy/start.sh`):
 
 1. creates the storage folders and the `public/storage` link;
-2. `php artisan migrate --force`;
+2. `php artisan migrate --force`, retried for up to a minute while the database is still starting;
 3. **only if there are no products yet**, `php artisan db:seed --force` (sample data and product images);
 4. starts Apache on the port Railway gives.
 
@@ -79,7 +79,21 @@ Save: Railway redeploys. The first start loads the sample data (about a minute).
 | A product image is missing | The volume was not mounted when the data was seeded: check the mount path, then reset as above. |
 | 500 error | Read the logs. Most often `APP_KEY` is missing or the `DB_` variables are wrong. |
 
-## 5. Limits
+## 5. Try the image on your own computer (optional)
+
+Needs Docker Desktop running. From the repository root:
+
+```
+docker build -t voltcart:local .
+docker network create vc-test
+docker run -d --name vc-mysql --network vc-test -e MYSQL_ROOT_PASSWORD=testroot -e MYSQL_DATABASE=voltcart mysql:8.4
+docker run -d --name vc-app --network vc-test -p 8090:8080 -e APP_KEY=<a key> -e APP_ENV=production -e APP_DEBUG=false -e APP_URL=http://localhost:8090 -e APP_LOCALE=vi -e DB_HOST=vc-mysql -e DB_DATABASE=voltcart -e DB_USERNAME=root -e DB_PASSWORD=testroot -e SESSION_DRIVER=database -e CACHE_STORE=database -e LOG_CHANNEL=stderr voltcart:local
+```
+
+Open http://localhost:8090 after about a minute (`docker logs vc-app` shows the progress).
+Remove everything with `docker rm -f vc-app vc-mysql` and `docker network rm vc-test`.
+
+## 6. Limits
 
 - No e-mail is sent (as locally).
 - Railway's free trial has limited credit; after it the project stops until a plan is chosen.
