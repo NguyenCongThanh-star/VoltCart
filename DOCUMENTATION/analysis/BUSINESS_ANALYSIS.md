@@ -1,8 +1,8 @@
 # VoltCart – Business Analysis
 
 > Working document of the team. The diagrams are in the [`diagrams/`](diagrams/) folder.
-> The final requirements submitted at Checkpoint 02 are in
-> [`checkpoints/Checkpoint_02/FUNCTIONAL_REQUIREMENTS.md`](../checkpoints/Checkpoint_02/FUNCTIONAL_REQUIREMENTS.md).
+> The final requirements submitted at Checkpoint 02 are in section 3 of the
+> [Checkpoint 02 report](../checkpoints/Checkpoint_02/Checkpoint_02_Report_WEB_2627302_10.pdf).
 
 ## 1. Actors
 
