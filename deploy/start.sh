@@ -33,4 +33,9 @@ php artisan view:cache
 
 # Apache listens on the port Railway gives us.
 sed -i "s/^Listen .*/Listen ${PORT}/" /etc/apache2/ports.conf
+# Exactly one Apache MPM: on Railway a second one ends up enabled and Apache refuses to start
+# ("More than one MPM loaded"). mod_php needs prefork.
+rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*
+a2enmod -q mpm_prefork > /dev/null 2>&1 || true
+
 exec apache2-foreground
