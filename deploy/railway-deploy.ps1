@@ -1,4 +1,4 @@
-﻿# Deploys VoltCart to Railway, step by step (see DOCUMENTATION/DEPLOY_RAILWAY.md).
+# Deploys VoltCart to Railway, step by step (see DOCUMENTATION/DEPLOY_RAILWAY.md).
 # Run from the repository root in PowerShell:   powershell -ExecutionPolicy Bypass -File deploy\railway-deploy.ps1
 # Safe to run again: steps that are already done are skipped.
 # The only manual step is signing in to Railway in the browser.
@@ -21,7 +21,6 @@ if (-not (Get-Command railway -ErrorAction SilentlyContinue)) {
     Write-Host 'Installing the Railway CLI (npm)...'
     npm install -g @railway/cli
 }
-if (-not (Get-Command php -ErrorAction SilentlyContinue)) { Stop-Deploy 'PHP is needed to create APP_KEY (start Laragon).' }
 railway --version
 
 # 2. Sign in
@@ -93,11 +92,21 @@ Write-Host "Domain: https://$Domain" -ForegroundColor Green
 
 # 8. Variables (APP_KEY is created here and never printed)
 Write-Step 8 'Variables'
-$existing = (railway variable list --service $App --json 2>$null) -join "`n"
-if ($existing -notmatch '"APP_KEY"') {
-    $key = (php CODE/artisan key:generate --show).Trim()
+# A valid Laravel key is "base64:" + 32 random bytes (51 characters).
+function Test-AppKey {
+    $vars = (railway variable list --service $App --json 2>$null) -join "`n" | ConvertFrom-Json
+    $k = [string]$vars.APP_KEY
+    if ($k -notmatch '^base64:[A-Za-z0-9+/]{43}=$') { return $false }
+    return ([Convert]::FromBase64String($k.Substring(7)).Length -eq 32)
+}
+if (-not (Test-AppKey)) {
+    $bytes = New-Object byte[] 32
+    [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    $key = 'base64:' + [Convert]::ToBase64String($bytes)
+    $OutputEncoding = [System.Text.Encoding]::ASCII   # no byte-order mark in front of the key
     $key | railway variable set APP_KEY --stdin --service $App --skip-deploys | Out-Null
-    Remove-Variable key
+    Remove-Variable key, bytes
+    if (-not (Test-AppKey)) { Stop-Deploy 'APP_KEY was not stored correctly.' }
     Write-Host 'APP_KEY created.'
 } else { Write-Host 'APP_KEY already set (kept).' }
 $m = $mysqlName
