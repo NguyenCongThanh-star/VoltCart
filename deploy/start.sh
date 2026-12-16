@@ -8,7 +8,17 @@ mkdir -p storage/app/public/products storage/framework/cache/data storage/framew
          storage/framework/views storage/logs bootstrap/cache
 php artisan storage:link --force > /dev/null 2>&1 || true
 
-php artisan migrate --force
+# The database can start after this container (first deploy, restarts): retry for up to a minute.
+TRIES=0
+until php artisan migrate --force; do
+    TRIES=$((TRIES + 1))
+    if [ "$TRIES" -ge 30 ]; then
+        echo "The database is still not reachable: check the DB_ variables." >&2
+        exit 1
+    fi
+    echo "Waiting for the database ($TRIES/30)"
+    sleep 2
+done
 
 # Sample data only when the database has no products yet (first deploy).
 # Later deploys keep the orders, customers and images created on the site.
