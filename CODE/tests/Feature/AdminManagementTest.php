@@ -223,6 +223,34 @@ class AdminManagementTest extends TestCase
         $this->get('/products?q=Test+Laptop')->assertOk()->assertDontSee($product->slug);
     }
 
+    /** A browser only accepts min, min + step, min + 2 × step...: anything else blocks the form before it is sent. */
+    public function test_the_price_fields_accept_a_round_price(): void
+    {
+        $html = $this->actingAs($this->admin)->get(route('admin.products.edit', $this->product()))->assertOk()->getContent();
+
+        foreach (['guest_price' => 20000000, 'member_price' => 19000000] as $field => $price) {
+            $this->assertSame(1, preg_match('/name="'.$field.'" type="number" min="(\d+)" step="(\d+)"/', $html, $m));
+            $this->assertSame(0, ($price - (int) $m[1]) % (int) $m[2]);
+        }
+    }
+
+    public function test_saving_a_product_keeps_the_stock_sold_while_the_form_was_open(): void
+    {
+        $product = $this->product(stock: 10);
+        $this->actingAs($this->admin)->get(route('admin.products.edit', $product))
+            ->assertSee('name="stock_before" value="10"', false);
+        $this->orderFor($product, 2);
+
+        $this->put(route('admin.products.update', $product), $this->productForm(['stock' => 10, 'stock_before' => 10]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame([25000000, 8], [$product->fresh()->guest_price, $product->fresh()->stock]);
+
+        // A number the administrator did change is saved.
+        $this->put(route('admin.products.update', $product), $this->productForm(['stock' => 20, 'stock_before' => 8]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(20, $product->fresh()->stock);
+    }
+
     public function test_orders_can_be_searched_by_code_email_or_phone(): void
     {
         $order = $this->orderFor($this->product(), 1);
