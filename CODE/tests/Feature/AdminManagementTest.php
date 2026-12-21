@@ -224,13 +224,43 @@ class AdminManagementTest extends TestCase
     }
 
     /** A browser only accepts min, min + step, min + 2 × step...: anything else blocks the form before it is sent. */
-    public function test_the_price_fields_accept_a_round_price(): void
+    public function test_price_fields_are_formatted_by_the_money_script_and_prices_below_1000_are_refused(): void
     {
-        $html = $this->actingAs($this->admin)->get(route('admin.products.edit', $this->product()))->assertOk()->getContent();
+        $pages = [
+            route('admin.products.edit', $this->product()) => ['guest_price', 'member_price'],
+            route('admin.coupons.create') => ['discount_amount', 'min_order_amount'],
+        ];
+        foreach ($pages as $url => $fields) {
+            $page = $this->actingAs($this->admin)->get($url)->assertOk()->assertSee('js/money-input.js');
+            foreach ($fields as $field) {
+                $page->assertSee('name="'.$field.'" type="text" inputmode="numeric" data-money', false);
+            }
+        }
 
-        foreach (['guest_price' => 20000000, 'member_price' => 19000000] as $field => $price) {
-            $this->assertSame(1, preg_match('/name="'.$field.'" type="number" min="(\d+)" step="(\d+)"/', $html, $m));
-            $this->assertSame(0, ($price - (int) $m[1]) % (int) $m[2]);
+        // 900 typed instead of 900.000.
+        $this->post(route('admin.products.store'), $this->productForm(['guest_price' => 900, 'member_price' => 900]))
+            ->assertSessionHasErrors(['guest_price', 'member_price']);
+    }
+
+    public function test_storage_can_be_entered_in_gb_or_tb(): void
+    {
+        $product = $this->product();
+
+        foreach (['1TB' => 1024, '2 tb' => 2048, '512GB' => 512, '256' => 256, '' => null] as $typed => $gb) {
+            $this->actingAs($this->admin)
+                ->put(route('admin.products.update', $product), $this->productForm(['storage_gb' => (string) $typed]))
+                ->assertSessionHasNoErrors();
+            $this->assertSame($gb, $product->fresh()->storage_gb, "typed: {$typed}");
+        }
+
+        // 1024 is shown as 1 TB in the form and in the shop.
+        $product->update(['storage_gb' => 1024]);
+        $this->get(route('admin.products.edit', $product))->assertSee('value="1 TB"', false);
+        $this->get(route('products.show', $product->slug))->assertSee('1 TB')->assertDontSee('1024 GB');
+
+        foreach (['1.5TB', 'abc', '64TB', '0'] as $typed) {
+            $this->put(route('admin.products.update', $product), $this->productForm(['storage_gb' => $typed]))
+                ->assertSessionHasErrors('storage_gb');
         }
     }
 

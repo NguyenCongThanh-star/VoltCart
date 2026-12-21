@@ -120,7 +120,7 @@
                 @if ($product->storage_gb)
                     <p>
                         <strong>Bộ nhớ:</strong>
-                        {{ $product->storage_gb }} GB
+                        {{ $product->storageLabel() }}
                     </p>
                 @endif
 

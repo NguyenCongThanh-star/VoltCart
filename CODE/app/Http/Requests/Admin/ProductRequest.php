@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 /**
  * Checks the product form (Q-04, activity diagram AD-06).
  *
- * Form fields: category_id, brand_id, name, ram_gb, storage_gb, screen_size, guest_price, member_price,
+ * Form fields: category_id, brand_id, name, ram_gb, storage_gb ("512GB" or "1TB"), screen_size, guest_price, member_price,
  * stock, stock_before (edit form only: the stock when it was opened), description, is_featured (checkbox),
  * status, specifications ("Label: value" per line),
  * images[] (new files), delete_images[] (ids to remove), primary_image (id of the main image).
@@ -33,8 +33,8 @@ class ProductRequest extends FormRequest
             'ram_gb' => ['nullable', 'integer', 'min:1', 'max:1024'],
             'storage_gb' => ['nullable', 'integer', 'min:1', 'max:65535'],
             'screen_size' => ['nullable', 'numeric', 'min:1', 'max:99.9'],
-            'guest_price' => ['required', 'integer', 'min:1'],
-            'member_price' => ['required', 'integer', 'min:1', 'lte:guest_price'], // R-01
+            'guest_price' => ['required', 'integer', 'min:1000'],
+            'member_price' => ['required', 'integer', 'min:1000', 'lte:guest_price'], // R-01
             'stock' => ['required', 'integer', 'min:0', 'max:1000000'],
             'stock_before' => ['sometimes', 'integer'],
             'description' => ['nullable', 'string', 'max:5000'],
@@ -59,6 +59,7 @@ class ProductRequest extends FormRequest
             'guest_price.required' => 'Vui lòng nhập giá khách.',
             'member_price.required' => 'Vui lòng nhập giá thành viên.',
             'member_price.lte' => 'Giá thành viên không được cao hơn giá khách.',
+            'storage_gb.integer' => 'Vui lòng nhập bộ nhớ dạng 512GB hoặc 1TB.',
             'stock.required' => 'Vui lòng nhập số lượng tồn kho.',
             'images.max' => 'Mỗi lần chỉ tải lên tối đa 8 ảnh.',
             'images.*.mimes' => 'Ảnh phải là tệp jpg, png hoặc webp.',
@@ -70,6 +71,11 @@ class ProductRequest extends FormRequest
     {
         // An unticked checkbox is not sent at all: it means "no".
         $this->merge(['is_featured' => $this->boolean('is_featured')]);
+
+        // "512GB", "1 TB" or a plain number of GB; anything else is left for the integer rule to refuse.
+        if (is_string($storage = $this->input('storage_gb')) && preg_match('/^\s*(\d+)\s*(GB|TB)?\s*$/i', $storage, $m)) {
+            $this->merge(['storage_gb' => (int) $m[1] * (strtoupper($m[2] ?? '') === 'TB' ? 1024 : 1)]);
+        }
     }
 
     /**

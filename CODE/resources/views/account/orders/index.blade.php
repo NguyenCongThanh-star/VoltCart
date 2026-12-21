@@ -76,12 +76,9 @@
                                         <td class="order-code">{{ $order->code }}</td>
                                         <td>{{ $order->created_at?->format('d/m/Y H:i') }}</td>
                                         <td>
-                                            {{ $order->items->sum('quantity') }} sản phẩm
-                                            @if ($order->items->isNotEmpty())
-                                                <div class="field-hint">
-                                                    {{ $order->items->first()->product_name }}@if ($order->items->count() > 1) (+{{ $order->items->count() - 1 }} khác)@endif
-                                                </div>
-                                            @endif
+                                            @foreach ($order->items as $item)
+                                                <div>{{ $item->product_name }} <span class="text-muted">×&nbsp;{{ $item->quantity }}</span></div>
+                                            @endforeach
                                         </td>
                                         <td>
                                             <span class="status-badge status-badge--{{ $order->status }}">
