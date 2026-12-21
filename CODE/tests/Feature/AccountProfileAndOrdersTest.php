@@ -188,4 +188,24 @@ class AccountProfileAndOrdersTest extends TestCase
             ->get('/account/orders/' . $guestOrder->id)
             ->assertForbidden();
     }
+
+    public function test_member_sees_what_they_ordered_and_how_far_the_order_is(): void
+    {
+        $member = $this->createMember('qa.track@example.com');
+        $product = $this->createSampleProduct();
+        $order = $this->createOrder($member, $product, 'VC-20990101-0005', Order::STATUS_SHIPPING);
+        $order->items()->create(['product_id' => $this->createSampleProduct()->id, 'product_name' => 'Test Mouse', 'unit_price' => 500000, 'quantity' => 2]);
+
+        // The header links to the order list, and the list names every product of the order.
+        $this->actingAs($member)->get('/')->assertSee(route('account.orders.index'));
+        $this->get('/account/orders')->assertSee('Test Laptop 16GB')->assertSee('Test Mouse');
+
+        // Steps already passed carry a tick: 2 while shipping, all 4 once completed, no steps when cancelled.
+        foreach ([Order::STATUS_SHIPPING => 2, Order::STATUS_COMPLETED => 4, Order::STATUS_CANCELLED => 0] as $status => $ticks) {
+            $order->update(['status' => $status]);
+            $html = $this->get("/account/orders/{$order->id}")->assertOk()->getContent();
+            $this->assertSame($ticks, substr_count($html, '✓'), $status);
+            $this->assertSame($status !== Order::STATUS_CANCELLED, str_contains($html, 'Tiến trình giao hàng'), $status);
+        }
+    }
 }

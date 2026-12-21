@@ -40,6 +40,18 @@
                     </div>
                 </div>
 
+                @if ($order->status === \App\Models\Order::STATUS_CANCELLED)
+                    <div class="alert alert-error">Đơn hàng này đã bị hủy.</div>
+                @else
+                    @php
+                        $steps = array_diff_key($statusLabels, [\App\Models\Order::STATUS_CANCELLED => true]);
+                        // A completed order is past the last step, so every step shows a tick.
+                        $step = array_search($order->status, array_keys($steps), true) + 1
+                            + (int) ($order->status === \App\Models\Order::STATUS_COMPLETED);
+                    @endphp
+                    <x-purchase-steps :step="$step" :labels="$steps" title="Tiến trình giao hàng" />
+                @endif
+
                 <div class="order-meta-grid">
                     <div class="order-info-box">
                         <h2>Thông tin giao hàng</h2>
