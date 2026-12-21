@@ -54,7 +54,7 @@
 
             <div class="form-group">
                 <label class="form-label" for="guest_price">Giá khách (VND) *</label>
-                <input id="guest_price" name="guest_price" type="number" min="1" step="1000" required
+                <input id="guest_price" name="guest_price" type="number" min="1000" step="1000" required
                        value="{{ old('guest_price', $product->guest_price) }}"
                        @class(['form-control', 'is-invalid' => $errors->has('guest_price')])>
                 @error('guest_price') <span class="form-error">{{ $message }}</span> @enderror
@@ -62,7 +62,7 @@
 
             <div class="form-group">
                 <label class="form-label" for="member_price">Giá thành viên (VND) *</label>
-                <input id="member_price" name="member_price" type="number" min="1" step="1000" required
+                <input id="member_price" name="member_price" type="number" min="1000" step="1000" required
                        value="{{ old('member_price', $product->member_price) }}"
                        @class(['form-control', 'is-invalid' => $errors->has('member_price')])>
                 <span class="form-hint">Không cao hơn giá khách.</span>
@@ -74,6 +74,9 @@
                 <input id="stock" name="stock" type="number" min="0" required
                        value="{{ old('stock', $product->stock) }}"
                        @class(['form-control', 'is-invalid' => $errors->has('stock')])>
+                @if ($product->exists)
+                    <input type="hidden" name="stock_before" value="{{ old('stock_before', $product->stock) }}">
+                @endif
                 @error('stock') <span class="form-error">{{ $message }}</span> @enderror
             </div>
 

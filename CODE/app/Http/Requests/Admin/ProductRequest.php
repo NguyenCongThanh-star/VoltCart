@@ -10,7 +10,8 @@ use Illuminate\Validation\Rule;
  * Checks the product form (Q-04, activity diagram AD-06).
  *
  * Form fields: category_id, brand_id, name, ram_gb, storage_gb, screen_size, guest_price, member_price,
- * stock, description, is_featured (checkbox), status, specifications ("Label: value" per line),
+ * stock, stock_before (edit form only: the stock when it was opened), description, is_featured (checkbox),
+ * status, specifications ("Label: value" per line),
  * images[] (new files), delete_images[] (ids to remove), primary_image (id of the main image).
  */
 class ProductRequest extends FormRequest
@@ -35,6 +36,7 @@ class ProductRequest extends FormRequest
             'guest_price' => ['required', 'integer', 'min:1'],
             'member_price' => ['required', 'integer', 'min:1', 'lte:guest_price'], // R-01
             'stock' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'stock_before' => ['sometimes', 'integer'],
             'description' => ['nullable', 'string', 'max:5000'],
             'is_featured' => ['boolean'],
             'status' => ['required', Rule::in([Product::STATUS_ACTIVE, Product::STATUS_HIDDEN])],
@@ -77,7 +79,7 @@ class ProductRequest extends FormRequest
      */
     public function productData(): array
     {
-        return $this->safe()->except(['specifications', 'images', 'delete_images', 'primary_image']);
+        return $this->safe()->except(['stock_before', 'specifications', 'images', 'delete_images', 'primary_image']);
     }
 
     /**

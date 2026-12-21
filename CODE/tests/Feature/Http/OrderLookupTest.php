@@ -96,7 +96,7 @@ class OrderLookupTest extends TestCase
         $this->assertStringContainsString('quá nhiều lần', session('errors')->first('order_code'));
     }
 
-    public function test_a_successful_lookup_resets_the_wrong_attempts(): void
+    public function test_a_successful_lookup_does_not_reset_the_wrong_attempts(): void
     {
         $order = $this->placeOrder();
 
@@ -105,9 +105,10 @@ class OrderLookupTest extends TestCase
         }
         $this->lookUp($order->code, 'buyer@voltcart.test')->assertSessionHas('looked_up_order_id');
 
-        // The counter started again, so the next wrong attempt is an ordinary "not found".
-        $this->lookUp('VC-20000101-0009', 'buyer@voltcart.test')
-            ->assertSessionHasErrors(['order_code' => OrderLookupController::NOT_FOUND]);
+        // The next wrong attempt is the fifth one, so the form is blocked after it.
+        $this->lookUp('VC-20000101-0009', 'buyer@voltcart.test');
+        $this->lookUp($order->code, 'buyer@voltcart.test')->assertSessionHasErrors('order_code');
+        $this->assertStringContainsString('quá nhiều lần', session('errors')->first('order_code'));
     }
 
     public function test_form_errors_and_odd_input_do_not_crash(): void
