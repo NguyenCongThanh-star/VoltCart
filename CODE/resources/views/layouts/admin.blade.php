@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Quản trị') - VoltCart Admin</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('images/voltcart-64.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/voltcart-180.png') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     @stack('styles')
@@ -28,7 +30,7 @@
     <div class="admin-shell">
         <aside class="admin-sidebar">
             <a class="brand admin-brand" href="{{ route('admin.dashboard') }}">
-                <span class="brand-icon" aria-hidden="true">⚡</span>
+                <x-brand-icon class="brand-icon" />
                 <span>VoltCart Admin</span>
             </a>
 
