@@ -95,6 +95,16 @@ class Product extends Model
         return $this->status === self::STATUS_ACTIVE && $this->category->is_active;
     }
 
+    /** "512 GB", or "1 TB" for 1024. */
+    public function storageLabel(): ?string
+    {
+        if (! $this->storage_gb) {
+            return null;
+        }
+
+        return $this->storage_gb % 1024 === 0 ? ($this->storage_gb / 1024).' TB' : "{$this->storage_gb} GB";
+    }
+
     public function isInStock(): bool
     {
         return $this->stock > 0;
