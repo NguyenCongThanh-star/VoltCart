@@ -34,6 +34,10 @@
                 <a href="{{ route('order-lookup.create') }}">Tra cứu đơn hàng</a>
                 bằng mã đơn và email {{ $order->customer_email }}.
             </p>
+        @else
+            <p>
+                <a href="{{ route('account.orders.show', $order) }}">Theo dõi đơn hàng này</a>
+            </p>
         @endif
 
     </div>

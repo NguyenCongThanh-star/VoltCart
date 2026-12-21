@@ -141,6 +141,9 @@ class CartAndCheckoutTest extends TestCase
         $this->assertMatchesRegularExpression('/^VC-\d{8}-0001$/', $order->code);
         $this->assertSame(3, $product->fresh()->stock);                          // R-08
         $this->assertNull(Cart::where('user_id', $this->member->id)->first());
+
+        // The member can go straight from the confirmation to the page that follows the order.
+        $this->get(route('checkout.confirmation'))->assertSee(route('account.orders.show', $order));
     }
 
     public function test_checkout_refuses_a_total_the_customer_did_not_see(): void

@@ -321,6 +321,18 @@
     margin-bottom: var(--space-4);
 }
 
+.account-section .orders-table .text-right { white-space: nowrap; }
+
+/* Order progress: the checkout step bar, fitted to this narrower card. */
+.account-section .purchase-steps { padding-inline: 10px; }
+.account-section .purchase-steps span { flex: none; }
+.account-section .purchase-steps li + li::before { width: clamp(6px, 3vw, 40px); }
+@media (max-width: 600px) {
+    .account-section .purchase-steps { align-items: flex-start; }
+    .account-section .purchase-steps li { flex: 1; flex-direction: column; text-align: center; }
+    .account-section .purchase-steps li + li::before { display: none; }
+}
+
 .account-section .order-meta-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

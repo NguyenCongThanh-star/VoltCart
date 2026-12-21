@@ -89,6 +89,10 @@
                             <a href="{{ route('admin.dashboard') }}" class="admin-return-link">
                                 Trang quản trị
                             </a>
+                        @else
+                            <a href="{{ route('account.orders.index') }}">
+                                <x-shop-icon name="orders" /> Đơn hàng
+                            </a>
                         @endif
 
                         <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('account.profile.edit') }}"

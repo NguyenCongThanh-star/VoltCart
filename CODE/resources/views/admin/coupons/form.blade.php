@@ -31,7 +31,7 @@
 
             <div class="form-group">
                 <label class="form-label" for="discount_amount">Số tiền giảm (VND) *</label>
-                <input id="discount_amount" name="discount_amount" type="number" min="1000" step="1000" required
+                <input id="discount_amount" name="discount_amount" type="text" inputmode="numeric" data-money required
                        value="{{ old('discount_amount', $coupon->discount_amount) }}"
                        @class(['form-control', 'is-invalid' => $errors->has('discount_amount')])>
                 @error('discount_amount') <span class="form-error">{{ $message }}</span> @enderror
@@ -39,7 +39,7 @@
 
             <div class="form-group">
                 <label class="form-label" for="min_order_amount">Đơn tối thiểu (VND) *</label>
-                <input id="min_order_amount" name="min_order_amount" type="number" min="0" step="1000" required
+                <input id="min_order_amount" name="min_order_amount" type="text" inputmode="numeric" data-money required
                        value="{{ old('min_order_amount', $coupon->min_order_amount) }}"
                        @class(['form-control', 'is-invalid' => $errors->has('min_order_amount')])>
                 <span class="form-hint">Tạm tính của giỏ phải đạt mức này mới dùng được mã.</span>
@@ -55,3 +55,7 @@
         <button type="submit" class="btn btn-primary">Lưu</button>
     </form>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/money-input.js') }}" defer></script>
+@endpush

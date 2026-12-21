@@ -33,8 +33,8 @@ class ProductRequest extends FormRequest
             'ram_gb' => ['nullable', 'integer', 'min:1', 'max:1024'],
             'storage_gb' => ['nullable', 'integer', 'min:1', 'max:65535'],
             'screen_size' => ['nullable', 'numeric', 'min:1', 'max:99.9'],
-            'guest_price' => ['required', 'integer', 'min:1'],
-            'member_price' => ['required', 'integer', 'min:1', 'lte:guest_price'], // R-01
+            'guest_price' => ['required', 'integer', 'min:1000'],
+            'member_price' => ['required', 'integer', 'min:1000', 'lte:guest_price'], // R-01
             'stock' => ['required', 'integer', 'min:0', 'max:1000000'],
             'stock_before' => ['sometimes', 'integer'],
             'description' => ['nullable', 'string', 'max:5000'],

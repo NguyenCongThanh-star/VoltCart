@@ -54,7 +54,7 @@
 
             <div class="form-group">
                 <label class="form-label" for="guest_price">Giá khách (VND) *</label>
-                <input id="guest_price" name="guest_price" type="number" min="1000" step="1000" required
+                <input id="guest_price" name="guest_price" type="text" inputmode="numeric" data-money required
                        value="{{ old('guest_price', $product->guest_price) }}"
                        @class(['form-control', 'is-invalid' => $errors->has('guest_price')])>
                 @error('guest_price') <span class="form-error">{{ $message }}</span> @enderror
@@ -62,7 +62,7 @@
 
             <div class="form-group">
                 <label class="form-label" for="member_price">Giá thành viên (VND) *</label>
-                <input id="member_price" name="member_price" type="number" min="1000" step="1000" required
+                <input id="member_price" name="member_price" type="text" inputmode="numeric" data-money required
                        value="{{ old('member_price', $product->member_price) }}"
                        @class(['form-control', 'is-invalid' => $errors->has('member_price')])>
                 <span class="form-hint">Không cao hơn giá khách.</span>
@@ -168,3 +168,7 @@
         <button type="submit" class="btn btn-primary">Lưu</button>
     </form>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/money-input.js') }}" defer></script>
+@endpush
