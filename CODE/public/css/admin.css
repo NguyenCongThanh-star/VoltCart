@@ -20,6 +20,11 @@
     border-right: 1px solid var(--border);
 }
 
+/* "VoltCart Admin" takes two lines in the sidebar. */
+.admin-brand {
+    line-height: 1.15;
+}
+
 .admin-nav {
     display: flex;
     flex-direction: column;
