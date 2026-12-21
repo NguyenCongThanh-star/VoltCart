@@ -224,14 +224,22 @@ class AdminManagementTest extends TestCase
     }
 
     /** A browser only accepts min, min + step, min + 2 × step...: anything else blocks the form before it is sent. */
-    public function test_the_price_fields_accept_a_round_price(): void
+    public function test_price_fields_are_formatted_by_the_money_script_and_prices_below_1000_are_refused(): void
     {
-        $html = $this->actingAs($this->admin)->get(route('admin.products.edit', $this->product()))->assertOk()->getContent();
-
-        foreach (['guest_price' => 20000000, 'member_price' => 19000000] as $field => $price) {
-            $this->assertSame(1, preg_match('/name="'.$field.'" type="number" min="(\d+)" step="(\d+)"/', $html, $m));
-            $this->assertSame(0, ($price - (int) $m[1]) % (int) $m[2]);
+        $pages = [
+            route('admin.products.edit', $this->product()) => ['guest_price', 'member_price'],
+            route('admin.coupons.create') => ['discount_amount', 'min_order_amount'],
+        ];
+        foreach ($pages as $url => $fields) {
+            $page = $this->actingAs($this->admin)->get($url)->assertOk()->assertSee('js/money-input.js');
+            foreach ($fields as $field) {
+                $page->assertSee('name="'.$field.'" type="text" inputmode="numeric" data-money', false);
+            }
         }
+
+        // 900 typed instead of 900.000.
+        $this->post(route('admin.products.store'), $this->productForm(['guest_price' => 900, 'member_price' => 900]))
+            ->assertSessionHasErrors(['guest_price', 'member_price']);
     }
 
     public function test_saving_a_product_keeps_the_stock_sold_while_the_form_was_open(): void
