@@ -23,6 +23,7 @@
                 <input id="name" name="name" type="text" maxlength="200" required
                        value="{{ old('name', $product->name) }}"
                        @class(['form-control', 'is-invalid' => $errors->has('name')])>
+                <span class="form-hint">Ghi dung lượng trong tên, ví dụ "MacBook Pro M6 16GB 1TB", thì RAM và bộ nhớ tự điền.</span>
                 @error('name') <span class="form-error">{{ $message }}</span> @enderror
             </div>
 
@@ -100,9 +101,9 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label" for="storage_gb">Bộ nhớ (GB)</label>
-                <input id="storage_gb" name="storage_gb" type="number" min="1" max="65535"
-                       value="{{ old('storage_gb', $product->storage_gb) }}"
+                <label class="form-label" for="storage_gb">Bộ nhớ</label>
+                <input id="storage_gb" name="storage_gb" type="text" maxlength="10" placeholder="VD: 512GB hoặc 1TB"
+                       value="{{ old('storage_gb', $product->storageLabel()) }}"
                        @class(['form-control', 'is-invalid' => $errors->has('storage_gb')])>
                 @error('storage_gb') <span class="form-error">{{ $message }}</span> @enderror
             </div>
@@ -171,4 +172,5 @@
 
 @push('scripts')
     <script src="{{ asset('js/money-input.js') }}" defer></script>
+    <script src="{{ asset('js/product-autofill.js') }}" defer></script>
 @endpush

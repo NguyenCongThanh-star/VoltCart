@@ -47,7 +47,7 @@
                     <span>RAM {{ $product->ram_gb }} GB</span>
                 @endif
                 @if ($product->storage_gb)
-                    <span>Bộ nhớ {{ $product->storage_gb }} GB</span>
+                    <span>Bộ nhớ {{ $product->storageLabel() }}</span>
                 @endif
             </p>
         @endif

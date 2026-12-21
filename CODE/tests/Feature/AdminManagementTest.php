@@ -242,6 +242,28 @@ class AdminManagementTest extends TestCase
             ->assertSessionHasErrors(['guest_price', 'member_price']);
     }
 
+    public function test_storage_can_be_entered_in_gb_or_tb(): void
+    {
+        $product = $this->product();
+
+        foreach (['1TB' => 1024, '2 tb' => 2048, '512GB' => 512, '256' => 256, '' => null] as $typed => $gb) {
+            $this->actingAs($this->admin)
+                ->put(route('admin.products.update', $product), $this->productForm(['storage_gb' => (string) $typed]))
+                ->assertSessionHasNoErrors();
+            $this->assertSame($gb, $product->fresh()->storage_gb, "typed: {$typed}");
+        }
+
+        // 1024 is shown as 1 TB in the form and in the shop.
+        $product->update(['storage_gb' => 1024]);
+        $this->get(route('admin.products.edit', $product))->assertSee('value="1 TB"', false);
+        $this->get(route('products.show', $product->slug))->assertSee('1 TB')->assertDontSee('1024 GB');
+
+        foreach (['1.5TB', 'abc', '64TB', '0'] as $typed) {
+            $this->put(route('admin.products.update', $product), $this->productForm(['storage_gb' => $typed]))
+                ->assertSessionHasErrors('storage_gb');
+        }
+    }
+
     public function test_saving_a_product_keeps_the_stock_sold_while_the_form_was_open(): void
     {
         $product = $this->product(stock: 10);
