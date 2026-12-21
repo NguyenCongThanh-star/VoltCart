@@ -68,7 +68,12 @@ class ProductController extends Controller
     public function update(ProductRequest $request, Product $product): RedirectResponse
     {
         $removedFiles = DB::transaction(function () use ($request, $product) {
-            $product->update($request->productData());
+            $data = $request->productData();
+            // Orders may have taken stock while the form was open: write it only if the admin changed it.
+            if ((int) $data['stock'] === (int) $request->validated('stock_before', -1)) {
+                unset($data['stock']);
+            }
+            $product->update($data);
             $this->saveSpecifications($product, $request->specifications());
 
             return $this->saveImages($product, $request);

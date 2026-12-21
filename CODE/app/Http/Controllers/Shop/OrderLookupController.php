@@ -55,8 +55,6 @@ class OrderLookupController extends Controller
             throw ValidationException::withMessages(['order_code' => self::NOT_FOUND]);
         }
 
-        $request->clearRateLimiter();
-
         // A member's order: its owner, already logged in, goes to the order history page;
         // anyone else is told to log in. The code and the email were both right,
         // so this message tells nothing that the visitor did not already know.

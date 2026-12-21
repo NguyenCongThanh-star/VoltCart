@@ -80,16 +80,13 @@ class OrderLookupRequest extends FormRequest
         ]);
     }
 
-    /** Counts one wrong attempt. */
+    /**
+     * Counts one wrong attempt. A correct lookup does not reset the count:
+     * otherwise looking up one's own order in between would allow endless guessing.
+     */
     public function hitRateLimiter(): void
     {
         RateLimiter::hit($this->throttleKey(), self::DECAY_SECONDS);
-    }
-
-    /** Forgets the wrong attempts after a successful lookup. */
-    public function clearRateLimiter(): void
-    {
-        RateLimiter::clear($this->throttleKey());
     }
 
     // Per IP only (not per order code), so trying many codes from one computer is what gets slowed down.
