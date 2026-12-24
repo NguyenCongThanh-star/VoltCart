@@ -106,3 +106,39 @@ Seeded passwords follow the site password rules (8–64 characters, upper-case, 
 | Code | Discount | Minimum subtotal | Status |
 |---|---|---|---|
 | `VOLT200K` | 200,000 VND | 3,000,000 VND | Active |
+
+## User guide
+
+The site is in Vietnamese, so the button names below are the ones shown on the screen.
+
+### Guest
+
+1. Find a product with the search box or the category menu, then filter by brand, price or RAM.
+2. Open the product and click **Thêm vào giỏ hàng**.
+3. Open **Giỏ hàng**, change the quantity if needed, enter the coupon code and click **Áp dụng**.
+4. Click **Tiến hành thanh toán**, fill in the delivery details, choose **Thanh toán khi nhận hàng** or
+   **Chuyển khoản ngân hàng** (simulated), then click **Đặt hàng**.
+5. Keep the order code. **Tra cứu đơn hàng** at the bottom of every page shows the order again with the
+   code and the e-mail used at checkout.
+
+### Member
+
+1. Click **Đăng nhập** and use a member account above, or create one. Products already in the cart are kept.
+2. Prices switch to the member price. Order in the same way as a guest; the form is filled in from the profile.
+3. Click your name in the header to edit the profile and open **Lịch sử đơn hàng**.
+4. Click **Chat với VoltCart** on any page to send a message to the store.
+
+### Administrator
+
+Log in with the administrator account; the site opens `/admin`.
+
+| Menu | What it does |
+|---|---|
+| **Tổng quan** | Totals, revenue of the last 7 days and the latest orders |
+| **Danh mục**, **Sản phẩm** | Add and edit categories and products, with images, two prices, stock and status |
+| **Đơn hàng** | Search an order, open it and move it to the next status, or cancel it before it is shipped |
+| **Khách hàng** | Search customers, lock and unlock an account |
+| **Tin nhắn** | Read and answer customer chat |
+| **Mã giảm giá** | Add coupons and switch them on or off |
+| **Doanh thu** | Revenue for a date range by day, week or month (completed orders only) |
+| **Sắp hết hàng** | Products with 5 items or fewer |

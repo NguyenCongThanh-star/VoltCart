@@ -94,8 +94,8 @@ Huỳnh Nhật Hòa & 079206007483 & Sample data, testing, reports \\ \hline
 Team: \TeamName\\[0.3em]
 Repository: \RepoURL\\[0.3em]
 Submitted version: tag \texttt{v1.0} on branch \texttt{main}\\[0.3em]
-Demo video: link in \texttt{VIDEO/DEMO\_LINK.txt}\\[0.3em]
-Features frozen on 13/12/2026
+Demo video (Google Drive, also in \texttt{VIDEO/DEMO\_LINK.txt}):\\[0.3em]
+{\footnotesize\url{https://drive.google.com/drive/folders/1cx59_v6llYv_kzBVRyXNk7BxShRfUKLL}}
 
 \vfill
 {\small Laravel 11 \textperiodcentered{} PHP 8.3 \textperiodcentered{} MySQL 8.4 \textperiodcentered{} Blade, HTML, CSS, plain JavaScript}
@@ -111,13 +111,18 @@ young professionals in Vietnam. Anyone can browse and buy without an account. A 
 a lower member price on every product and can follow their orders and chat with the store. One
 administrator role runs the store from a separate \texttt{/admin} area.
 
+The objective was a complete store that a small team could build and test in eight weeks: one purchase
+flow for guests and members, with every price, coupon and stock check done on the server.
+
 \begin{tabularx}{\linewidth}{|L{3.4cm}|Y|}
 \hline
 \rowcolor{gray!15} \textbf{Topic} & \textbf{Choice} \\ \hline \endhead
 Prices & Each product has a guest price and a member price (member price $\le$ guest price). \\ \hline
 Delivery and coupon & Fixed delivery fee of 30{,}000 VND. Coupon \texttt{VOLT200K} takes 200{,}000 VND
     off orders from 3{,}000{,}000 VND. \\ \hline
-Payment & Simulated: cash on delivery (COD) or bank transfer; no payment gateway. \\ \hline
+Payment & Simulated: cash on delivery (COD) or bank transfer; no payment gateway. Bank transfer only
+    shows the store's account details, and the order stays pending until the administrator confirms it.
+    No e-mail is sent. \\ \hline
 Technology & Laravel 11 on PHP 8.3, MySQL 8.4 (Laragon), Blade templates, hand-written CSS and
     plain JavaScript with \texttt{fetch()}. \\ \hline
 Size at \texttt{v1.0} & 60 routes, 13 application tables, 43 sample products, 145 automated tests,
@@ -126,6 +131,25 @@ Size at \texttt{v1.0} & 60 routes, 13 application tables, 43 sample products, 14
 
 % ---------------------------------------------------------------- 2
 \section{Requirements and what was built}
+
+\subsection{Research summary}
+
+At Checkpoint 01 the team studied three Vietnamese retailers: Thế Giới Di Động
+(\url{https://www.thegioididong.com}), FPT Shop (\url{https://fptshop.com.vn}) and CellphoneS
+(\url{https://cellphones.com.vn}). It also described two typical buyers: a first-year student who wants a laptop
+within a budget and does not want an account for one purchase, and an office worker who buys often and
+wants a better price and easy order tracking. The findings shaped the scope:
+
+\begin{itemize}
+  \item \textbf{Filters.} All three sites rely on filters, so \ProjectName{} filters by brand, price and RAM.
+  \item \textbf{Guest checkout.} All three sell without an account, so registration is never required.
+  \item \textbf{Member price.} CellphoneS gives special prices to its Smember members. \ProjectName{} shows
+        both the guest and the member price on every product.
+  \item \textbf{Left out.} Installments, trade-in and a real payment gateway need outside services; product
+        comparison and reviews were optional and were not built.
+\end{itemize}
+
+\subsection{Requirements and status}
 
 There are three actors. A \textbf{guest} browses, uses the cart and orders at the guest price. A
 \textbf{member} can do the same at the member price, and also edit the profile, see the order history
@@ -157,9 +181,6 @@ M-03 & Low-stock report (5 items or fewer) & Done & Hòa, Thành \\ \hline
 M-02, M-04 to M-08 & Customer cancel, password change, related products, best sellers, search
     suggestions & Not done & n/a \\ \hline
 \end{tabularx}
-
-Payment is simulated: the bank transfer option only shows the store's account details and leaves the
-order pending until the administrator confirms it. No e-mail is sent.
 
 % ---------------------------------------------------------------- 3
 \needspace{0.45\textheight}
@@ -495,10 +516,23 @@ suggestions while typing.
   \item In \texttt{CODE/} run \texttt{composer install}, copy \texttt{.env.example} to
         \texttt{.env}, set the database, then run \texttt{php artisan key:generate}.
   \item \texttt{php artisan migrate:fresh -{}-seed} and \texttt{php artisan storage:link}.
-  \item Run \texttt{php artisan serve} and open \url{http://127.0.0.1:8000}. Demo accounts are
-        listed in \path{DOCUMENTATION/SETUP.md}.
+  \item Run \texttt{php artisan serve} and open \url{http://127.0.0.1:8000}.
   \item Tests: create the database \path{voltcart_testing}, then run \texttt{php artisan test}.
 \end{enumerate}
+
+\textbf{Administrator account for testing.} This account exists only in the sample data. After login the
+site opens the \texttt{/admin} area.
+
+\begin{tabularx}{\linewidth}{|L{3.4cm}|Y|}
+\hline
+\rowcolor{gray!15} \textbf{Field} & \textbf{Value} \\ \hline \endhead
+Login page & \url{http://127.0.0.1:8000/login} \\ \hline
+E-mail & \texttt{admin@voltcart.vn} \\ \hline
+Password & \texttt{Sgn\#Tech2026!} \\ \hline
+\end{tabularx}
+
+The member accounts and a short user guide are in \path{DOCUMENTATION/SETUP.md}. The source code is at
+\RepoURL.
 
 Without Laravel, two files rebuild the same database:
 \begin{itemize}
